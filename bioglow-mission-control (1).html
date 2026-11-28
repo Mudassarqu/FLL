@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BIOGLOW Mission Control</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blockly_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/blocks_compressed.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/blockly@10.4.3/msg/en.js"></script>
+</head>
+<body>
+<style>
+/* Layout: field-guide pages with a sticky section nav; the simulator is a two-pane workbench (blocks | field). */
+:root{
+  --bg:#f2f5ef; --surface:#ffffff; --surface-2:#e8eee4; --ink:#13261c; --muted:#4f6357;
+  --line:#cfd9cc; --accent:#0e8f73; --accent-ink:#ffffff; --glow:#2fd3a7; --warn:#b4531a; --bad:#b42c2c; --good:#1d7f3c;
+  --chip:#dcebe3;
+  --f-display:"Sora", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Inter", "Segoe UI", system-ui, sans-serif;
+  --f-mono:"JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1813; --surface:#14231b; --surface-2:#1b2e24; --ink:#e4efe8; --muted:#9db3a6;
+  --line:#2a4235; --accent:#3fd8b0; --accent-ink:#06231a; --glow:#3fd8b0; --warn:#f0a060; --bad:#ff7b7b; --good:#6fdc8f;
+  --chip:#21392d; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1813; --surface:#14231b; --surface-2:#1b2e24; --ink:#e4efe8; --muted:#9db3a6;
+  --line:#2a4235; --accent:#3fd8b0; --accent-ink:#06231a; --glow:#3fd8b0; --warn:#f0a060; --bad:#ff7b7b; --good:#6fdc8f;
+  --chip:#21392d; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.55;margin:0}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;margin:0;line-height:1.2}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:700}
+h3{font-size:1.15rem;font-weight:700}
+p{margin:0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.9em}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+.lead{color:var(--muted);max-width:68ch;font-size:1.05rem}
+section{padding-block:56px;border-top:1px solid var(--line)}
+.sec-head{display:grid;gap:10px;margin-bottom:28px}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:18px;min-height:56px}
+.brand{font-family:var(--f-display);font-weight:800;letter-spacing:-.01em;white-space:nowrap;display:flex;align-items:center;gap:8px}
+.brand .dot{width:12px;height:12px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow)}
+.nav ul{display:flex;gap:4px;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a{display:block;padding:8px 10px;border-radius:8px;color:var(--muted);text-decoration:none;font-weight:600;font-size:.9rem;white-space:nowrap}
+.nav a:hover,.nav a:focus-visible{color:var(--ink);background:var(--surface-2)}
+.nav a.sim{background:var(--accent);color:var(--accent-ink)}
+
+/* hero */
+.hero{padding-block:48px 40px}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:36px;align-items:center}
+.hero h1{font-size:clamp(2.2rem,5.5vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums}
+.stat span{font-size:.82rem;color:var(--muted)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{font:600 .92rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:9px 14px;border-radius:9px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--glow);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* cards and grids */
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;align-content:start;min-width:0}
+.card .pct{font-family:var(--f-display);font-size:2rem;font-weight:800;color:var(--accent)}
+.card p,.card li{color:var(--muted);font-size:.95rem}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.note{background:var(--chip);border-radius:10px;padding:12px 14px;font-size:.92rem}
+.pill{display:inline-block;font:600 .72rem var(--f-mono);padding:2px 8px;border-radius:99px;background:var(--chip);color:var(--ink);letter-spacing:.04em}
+.pill.easy{background:#d6f1de;color:#14522a}.pill.med{background:#fbeccc;color:#6b4708}.pill.hard{background:#f7d6d6;color:#7a1d1d}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+td.num{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+
+/* glossary */
+.gl-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+input[type=search],input[type=number],select,textarea{font:500 .95rem var(--f-body);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+input[type=search]{min-width:0;flex:1 1 260px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{font:600 .8rem var(--f-body);border:1px solid var(--line);background:var(--surface);color:var(--muted);padding:5px 10px;border-radius:99px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+.term{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:4px;min-width:0}
+.term b{font-family:var(--f-display)}
+.term small{font:600 .68rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.term p{font-size:.92rem;color:var(--muted)}
+
+/* missions */
+.mis-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.mis-map{position:sticky;top:72px}
+.mis-map canvas{width:100%;border-radius:12px;display:block}
+.mis-list{display:grid;gap:10px}
+.mis{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 14px;cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.mis:hover,.mis.active{border-color:var(--accent)}
+.mis.active{box-shadow:0 0 0 2px var(--glow) inset}
+.mis .no{grid-row:span 3;width:40px;height:40px;border-radius:10px;background:#d8262e;color:#fff;font:800 1rem var(--f-display);display:grid;place-items:center}
+.mis .nm{font:700 1rem var(--f-display)}
+.mis .pts{font:700 .95rem var(--f-mono);color:var(--accent);text-align:right}
+.mis .how,.mis .tip{grid-column:2/4;font-size:.9rem;color:var(--muted)}
+.mis .tip b{color:var(--ink)}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.calc-rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.crow{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.crow h4{font-size:.95rem}
+.crow label{display:flex;gap:8px;align-items:center;font-size:.9rem;color:var(--muted)}
+.crow input[type=number]{width:70px;padding:4px 6px}
+.total-box{position:sticky;top:72px;background:var(--surface);border:2px solid var(--accent);border-radius:14px;padding:18px;display:grid;gap:10px}
+.total-box .big{font:800 3rem var(--f-display);font-variant-numeric:tabular-nums;color:var(--accent);line-height:1}
+
+/* strategy */
+.secret{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:8px;min-width:0}
+.secret h3::before{content:counter(s,decimal-leading-zero) "  ";font-family:var(--f-mono);color:var(--accent);font-size:.85rem}
+.secrets{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.runs-plan{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.run-card{border-radius:12px;padding:14px;border:1px solid var(--line);background:var(--surface);display:grid;gap:6px}
+.run-card .tag{font:700 .75rem var(--f-mono);letter-spacing:.06em}
+.flow{display:flex;gap:8px;flex-wrap:wrap;align-items:stretch}
+.flow .step{flex:1 1 150px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:6px;position:relative}
+.flow .step b{font-family:var(--f-display)}
+.flow .step span{font-size:.88rem;color:var(--muted)}
+
+/* simulator */
+#simulator{background:var(--surface-2)}
+.sim-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.sim-bar label{font-size:.85rem;color:var(--muted);display:flex;align-items:center;gap:6px}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.pane{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-width:0}
+.pane-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);font:700 .85rem var(--f-display);flex-wrap:wrap}
+#blocklyDiv{height:600px;width:100%;background:#f6f8fb;position:relative;isolation:isolate;z-index:0}
+.pane{position:relative;isolation:isolate}
+.field-wrap{position:relative;background:#2b2118}
+#field{width:100%;display:block;touch-action:none;cursor:grab}
+.hud{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.hud div{background:var(--surface);padding:8px 10px;min-width:0}
+.hud small{display:block;font:600 .66rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.hud b{font:700 1.15rem var(--f-mono);font-variant-numeric:tabular-nums}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;padding:12px;border-top:1px solid var(--line)}
+.controls label{display:grid;gap:4px;font-size:.78rem;color:var(--muted);font-weight:600}
+.controls input,.controls select{width:100%}
+.launch-row{display:flex;gap:8px;flex-wrap:wrap;padding:12px;border-top:1px solid var(--line);align-items:center}
+#simMsg{font-size:.9rem;padding:10px 12px;border-top:1px solid var(--line);min-height:44px}
+#simMsg.bad{color:var(--bad)}#simMsg.good{color:var(--good)}
+.score-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:6px;padding:12px}
+.sc{display:flex;justify-content:space-between;gap:8px;font-size:.82rem;padding:6px 8px;border-radius:7px;background:var(--surface-2)}
+.sc.done{background:#d6f1de;color:#14522a}
+.sc b{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+pre.code{margin:0;padding:14px;font:500 .8rem/1.5 var(--f-mono);overflow:auto;max-height:420px;background:var(--surface);color:var(--ink);white-space:pre}
+textarea{width:100%;font:500 .8rem var(--f-mono);min-height:90px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);padding:8px 12px;border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
+
+.videos{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.vid{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:8px;text-decoration:none;color:inherit}
+.vid:hover{border-color:var(--accent)}
+.vid .play{width:44px;height:30px;border-radius:8px;background:#d8262e;display:grid;place-items:center}
+.vid .play::after{content:"";border-left:11px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.vid b{font-family:var(--f-display)}
+.vid p{font-size:.9rem;color:var(--muted)}
+.nav a[aria-current="page"]{color:var(--ink);background:var(--surface-2)}
+.nav a.sim[aria-current="page"]{background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 2px var(--glow)}
+.page section:first-of-type,section.page{border-top:none}
+a.card.go{text-decoration:none;color:inherit}a.card.go:hover{border-color:var(--accent)}
+.pager{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:36px;padding-top:20px;border-top:1px solid var(--line)}
+.pager a{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;min-width:200px}
+.pager a:hover{border-color:var(--accent)}.pager small{font:600 .7rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.pager b{font-family:var(--f-display)}
+
+/* ---- polish: bands, hero, cards ---- */
+:root{--band1:#e2f2e8;--band2:#f5f9f1;--shadow:0 1px 2px rgba(19,38,28,.06),0 8px 24px rgba(19,38,28,.06)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--band1:#173327;--band2:#11211a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}}
+:root[data-theme="dark"]{--band1:#173327;--band2:#11211a;--shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25)}
+.nav{background:color-mix(in srgb,var(--surface) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.hero{position:relative;overflow:hidden;padding-block:72px 64px;color:#eaf6ef;background:
+  radial-gradient(55% 70% at 80% 35%,rgba(63,216,176,.30),transparent 60%),
+  radial-gradient(45% 55% at 8% 95%,rgba(160,230,90,.18),transparent 60%),
+  linear-gradient(160deg,#07150e 0%,#0f2a1c 55%,#0a1f16 100%)}
+.hero-grid{position:relative;z-index:1;grid-template-columns:1fr 1fr;gap:48px}
+.hero h1{font-size:clamp(2.5rem,6vw,4.7rem);font-weight:800;letter-spacing:-.03em;line-height:1.02;color:#f2fbf6}
+.glow{color:#5cf2c8;text-shadow:0 0 30px rgba(92,242,200,.55)}
+.hero-eyebrow{color:#7fe8c9}
+.hero-lead{color:#b9d4c6;font-size:1.12rem;max-width:54ch;margin-top:18px}
+dl.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:30px 0 0}
+dl.hero-stats div{border:1px solid rgba(127,232,201,.22);background:rgba(255,255,255,.045);border-radius:12px;padding:12px 14px}
+dl.hero-stats dt{font:600 .66rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#8fb9a6}
+dl.hero-stats dd{margin:2px 0 0;font:800 1.75rem var(--f-display);color:#f2fbf6;font-variant-numeric:tabular-nums}
+.hero-foot{font-size:.78rem;color:#7f9f90;margin-top:10px}
+.hero-visual{position:relative;perspective:1400px;display:grid;gap:12px;justify-items:center}
+.hero-visual canvas{width:100%;height:auto;border-radius:16px;display:block;transform:rotateX(16deg) rotateY(-12deg) rotateZ(2deg);box-shadow:0 30px 60px rgba(0,0,0,.55),0 0 0 1px rgba(127,232,201,.28),0 0 90px rgba(63,216,176,.28);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.hero-visual:hover canvas{transform:rotateX(0) rotateY(0) rotateZ(0)}
+.hero-tag{font:600 .72rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:#8fb9a6}
+.btn.glowbtn{background:#3fd8b0;color:#06231a;border-color:#3fd8b0;box-shadow:0 0 26px rgba(63,216,176,.45)}
+.btn.glowbtn:hover{background:#5cf2c8}
+.btn.ghost{background:transparent;color:#eaf6ef;border-color:rgba(234,246,239,.35)}
+.btn.ghost:hover{border-color:#5cf2c8}
+.fireflies{position:absolute;inset:0;pointer-events:none}
+.fireflies span{position:absolute;width:5px;height:5px;border-radius:50%;background:#d6fff1;box-shadow:0 0 10px 4px rgba(92,242,200,.55);opacity:.15;animation:ff 6s ease-in-out infinite}
+@keyframes ff{0%,100%{opacity:.12;transform:translate(0,0)}50%{opacity:.95;transform:translate(16px,-20px)}}
+.card{box-shadow:var(--shadow);border-radius:14px;transition:transform .2s ease,border-color .2s ease}
+a.card.go:hover{transform:translateY(-3px)}
+.win-top{display:flex;justify-content:space-between;align-items:center}
+.ico svg{width:40px;height:40px;fill:none;stroke:var(--accent);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.ico svg .f{fill:var(--accent);stroke:none}
+.home-sec{border-top:none}
+section.page>.wrap>.sec-head{background:linear-gradient(135deg,var(--band1),var(--band2));border:1px solid var(--line);border-radius:20px;padding:30px 30px 28px;position:relative;overflow:hidden}
+section.page>.wrap>.sec-head::after{content:"";position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(47,211,167,.28),transparent 70%);pointer-events:none}
+ol.path{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+ol.path li{display:grid}
+.step{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);font:800 .95rem var(--f-display)}
+ol.timeline{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;position:relative}
+ol.timeline::before{content:"";position:absolute;left:0;right:0;top:9px;height:3px;background:var(--line);border-radius:3px}
+ol.timeline li{position:relative;padding:26px 10px 0 0;display:grid;gap:4px}
+ol.timeline li::before{content:"";position:absolute;top:2px;left:0;width:17px;height:17px;border-radius:50%;background:var(--surface);border:3px solid var(--line)}
+ol.timeline li.past::before{background:var(--line)}
+ol.timeline li.now::before{background:var(--glow);border-color:var(--glow);box-shadow:0 0 14px var(--glow)}
+ol.timeline li.goal::before{background:#d8262e;border-color:#d8262e}
+ol.timeline b{font-family:var(--f-display);font-size:.95rem}
+ol.timeline span{font-size:.86rem;color:var(--muted)}
+.coach-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:28px}
+h3.sub{margin-bottom:12px}
+.choose{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.choose h4{font-family:var(--f-display);font-size:1rem}
+.choose p{font-size:.88rem}
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.idea{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:10px;align-content:start;box-shadow:var(--shadow);min-width:0}
+.idea h3{font-size:1.15rem}
+.idea-tags{display:flex;gap:6px;flex-wrap:wrap}
+.pill.spark{background:transparent;border:1px solid var(--line);color:var(--muted)}
+.idea dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px}
+.idea dt{font:600 .68rem var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent);padding-top:3px}
+.idea dd{margin:0;font-size:.9rem;color:var(--muted)}
+.stmt{background:var(--chip);border-radius:10px;padding:12px 14px;color:var(--ink)!important}
+@media (max-width:980px){ol.path,.choose{grid-template-columns:repeat(2,minmax(0,1fr))}ol.timeline{grid-template-columns:1fr;gap:14px}ol.timeline::before{left:7px;right:auto;top:0;bottom:0;width:3px;height:auto}ol.timeline li{padding:0 0 0 30px}.coach-row{grid-template-columns:1fr}.hero-grid{grid-template-columns:1fr}.hero-visual canvas{transform:none}}
+@media (max-width:560px){dl.hero-stats{grid-template-columns:repeat(2,1fr)}ol.path,.choose{grid-template-columns:1fr}section.page>.wrap>.sec-head{padding:22px 18px}}
+@media (prefers-reduced-motion:reduce){.fireflies span{animation:none;opacity:.5}.hero-visual canvas{transform:none;transition:none}.card{transition:none}}
+.soon{display:flex;gap:14px;align-items:center;background:var(--surface);border:1px dashed var(--accent);border-radius:14px;padding:14px 18px;margin-bottom:18px}
+.soon b{font-family:var(--f-display)}.soon p{color:var(--muted);font-size:.92rem}
+.soon-dot{width:14px;height:14px;border-radius:50%;background:var(--glow);box-shadow:0 0 12px var(--glow);flex:none;animation:ff 3s ease-in-out infinite}
+.lab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lab .wide{grid-column:1/-1}
+.ph{border:2px dashed var(--line);border-radius:12px;padding:18px;display:grid;gap:10px;justify-items:center;text-align:center;background:var(--surface-2);min-height:190px;align-content:center;height:100%}
+.ph p{font-size:.9rem;color:var(--muted);max-width:44ch}
+.ph svg{width:120px;height:70px;fill:none;stroke:var(--muted);stroke-width:2.5;stroke-linecap:round}
+.ph-video{max-width:100%}
+.ph .play{width:56px;height:40px;border-radius:10px;background:#d8262e;display:grid;place-items:center}
+.ph .play::after{content:"";border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
+@media (max-width:760px){.lab{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.soon-dot{animation:none}}
+footer{padding-block:32px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+
+@media (max-width:980px){
+  .hero-grid,.mis-layout,.calc,.sim,.below,.grid2{grid-template-columns:1fr}
+  .grid4,.runs-plan{grid-template-columns:repeat(2,1fr)}
+  .grid3{grid-template-columns:1fr}
+  .mis-map,.total-box{position:static}
+  #blocklyDiv{height:480px}
+}
+@media (max-width:560px){
+  .grid4,.runs-plan,.hero-stats{grid-template-columns:1fr}
+  .hud{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:64px}
+</style>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#home" style="color:inherit;text-decoration:none"><span class="dot" aria-hidden="true"></span>BIOGLOW Mission Control</a>
+    <ul>
+      <li><a href="#home">Home</a></li>
+      <li><a href="#glossary">Glossary</a></li>
+      <li><a href="#missions">Missions</a></li>
+      <li><a href="#calculator">Score calculator</a></li>
+      <li><a href="#strategy">Strategy</a></li>
+      <li><a href="#project">Project &amp; design</a></li>
+      <li><a href="#ideas">Project ideas</a></li>
+      <li><a href="#circuit">Circuit Lab</a></li>
+      <li><a href="#videos">Videos</a></li>
+      <li><a href="#simulator" class="sim">Simulator</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page" data-page="home">
+<header class="hero">
+  <div class="fireflies" id="fireflies" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <div class="eyebrow hero-eyebrow">FIRST LEGO League Challenge · 2026/27 season</div>
+      <h1>Into the <span class="glow">BIOGLOW</span> rainforest</h1>
+      <p class="hero-lead">Our team's mission control for the season. Learn the rules, master all 15 missions, plan a winning strategy, choose an innovation project, and code a virtual robot over winter break.</p>
+      <div class="btns"><a class="btn glowbtn" href="#simulator">Launch the simulator</a><a class="btn ghost" href="#glossary">Start learning</a></div>
+      <dl class="hero-stats">
+        <div><dt>Match</dt><dd>2:30</dd></div>
+        <div><dt>Max robot score</dt><dd>530</dd></div>
+        <div><dt>Missions</dt><dd>15</dd></div>
+        <div><dt>Days to event</dt><dd id="daysLeft">–</dd></div>
+      </dl>
+      <p class="hero-foot">Competition date is tentative: 15 January 2027.</p>
+    </div>
+    <div class="hero-visual">
+      <canvas id="heroMap" width="1181" height="572" aria-label="Illustrated BIOGLOW field showing the 15 missions, launch areas and docks"></canvas>
+      <span class="hero-tag">The field · 236 × 114 cm · 15 missions · 3 docks</span>
+    </div>
+  </div>
+</header>
+
+<section id="win" class="home-sec">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">01 · How to win</div>
+      <h2>Four parts, each worth 25%</h2>
+      <p class="lead">The robot score is only a quarter of the result. The Champion's Award goes to the best team across all four areas, so a strong project and great teamwork matter as much as a fast robot.</p>
+    </div>
+    <div class="grid4">
+      <div class="card win-card"><div class="win-top"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="8" y="10" width="24" height="18" rx="4"/><circle cx="12" cy="31" r="4"/><circle cx="28" cy="31" r="4"/><rect x="16" y="15" width="8" height="8" rx="2" class="f"/></svg></span><span class="pct">25%</span></div><h3>Robot Game</h3><p>Three matches of 2.5 minutes. Only your <b>best</b> score counts. Ties are broken by your second and third scores.</p></div>
+      <div class="card win-card"><div class="win-top"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="7"/><path d="M20 5v6M20 29v6M5 20h6M29 20h6M9.4 9.4l4.2 4.2M26.4 26.4l4.2 4.2M9.4 30.6l4.2-4.2M26.4 13.6l4.2-4.2"/></svg></span><span class="pct">25%</span></div><h3>Robot Design</h3><p>A 5-minute talk to judges: your strategy, robot, attachments, code and how you tested and improved them.</p></div>
+      <div class="card win-card"><div class="win-top"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 6a10 10 0 0 0-6 18v4h12v-4a10 10 0 0 0-6-18z"/><path d="M16 32h8M17 36h6"/></svg></span><span class="pct">25%</span></div><h3>Innovation Project</h3><p>A 5-minute live presentation: a problem that puts biodiversity at risk and your innovative solution.</p></div>
+      <div class="card win-card"><div class="win-top"><span class="ico"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="13" cy="14" r="5"/><circle cx="27" cy="14" r="5"/><path d="M4 33c1-6 5-9 9-9s8 3 9 9M18 33c1-6 5-9 9-9s8 3 9 9"/></svg></span><span class="pct">25%</span></div><h3>Core Values</h3><p>Scored by judges in the judging session, plus 2–4 Gracious Professionalism points from referees at every match.</p></div>
+    </div>
+    <div class="note" style="margin-top:16px"><b>Awards to aim for:</b> Champion (best overall, excluding Coaching), Robot Game, Robot Design, Innovation Project, Core Values and Coaching. Judges ask the students the questions, so every team member must be able to explain the work.</div>
+  </div>
+</section>
+
+
+<section class="home-sec">
+  <div class="wrap">
+    <div class="sec-head"><div class="eyebrow">Start here</div><h2>Your path through this website</h2><p class="lead">Work through the pages in order. Each page ends with a link to the next one.</p></div>
+    <ol class="path">
+      <li><a class="card go" href="#glossary"><span class="step">1</span><h3>Learn the words</h3><p>50 terms: launch, precision token, gyro, Coopertition and more.</p></a></li>
+      <li><a class="card go" href="#missions"><span class="step">2</span><h3>Know every mission</h3><p>All 15 missions on the field map, with points and tips.</p></a></li>
+      <li><a class="card go" href="#strategy"><span class="step">3</span><h3>Plan to win</h3><p>Scoring secrets, the run plan and the value-for-effort ranking.</p></a></li>
+      <li><a class="card go" href="#ideas"><span class="step">4</span><h3>Pick a project</h3><p>14 innovation ideas, and how to choose the best one.</p></a></li>
+      <li><a class="card go" href="#simulator"><span class="step">5</span><h3>Code the robot</h3><p>Drag-and-drop blocks on the virtual mat, then copy to SPIKE.</p></a></li>
+    </ol>
+  </div>
+</section>
+<section class="home-sec">
+  <div class="wrap">
+    <div class="coach-row" style="margin-top:0">
+      <div class="card"><span class="eyebrow">Coaches</span><h3>Mr. Sean &amp; Mr. Mudassar</h3><p>Supported by Ms. Shivani. Ask us anything: rules, robots, research or presenting.</p></div>
+      <div class="card"><span class="eyebrow">Golden rule</span><h3>You do the work, you explain it</h3><p>Judges talk to students, not coaches. Every team member should be able to explain the robot, the code and the project.</p></div>
+      <div class="card"><span class="eyebrow">Our goal</span><h3>Consistent, creative, kind</h3><p>A robot that scores the same every time, a project with real impact, and Gracious Professionalism at every table.</p></div>
+    </div>
+  </div>
+</section>
+</div>
+<main>
+<section id="glossary" class="page" data-page="glossary">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">02 · Glossary</div>
+      <h2>Every term you'll hear at the event</h2>
+      <p class="lead">Learn these words and use them when you talk to judges and referees. Search or filter by topic.</p>
+    </div>
+    <div class="gl-tools">
+      <input type="search" id="glSearch" placeholder="Search terms, e.g. launch, gyro, token" aria-label="Search glossary">
+      <div class="chips" id="glChips" role="group" aria-label="Filter by topic"></div>
+    </div>
+    <div class="gloss" id="glList"></div>
+  </div>
+</section>
+
+<section id="missions" class="page" data-page="missions">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">03 · The Robot Game</div>
+      <h2>All 15 missions on the field</h2>
+      <p class="lead">Points come from the official Robot Game Rulebook and Challenge Updates (14 Oct 2026). Difficulty is our coaches' estimate. Click a mission to see it on the map.</p>
+    </div>
+    <div class="mis-layout">
+      <div class="mis-map">
+        <canvas id="misMap" width="1181" height="572" aria-label="Field map highlighting the selected mission"></canvas>
+        <div class="note" style="margin-top:10px">Missions 13, 14 and 15 sit on three <b>interchangeable docks</b> (mine, city, farm). Your team chooses which model goes on which dock before each match, so dock placement is part of your strategy.</div>
+      </div>
+      <div class="mis-list" id="misList"></div>
+    </div>
+  </div>
+</section>
+
+<section id="calculator" class="page" data-page="calculator">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">04 · Practice scoring</div>
+      <h2>Robot Game score calculator</h2>
+      <p class="lead">Use this after every practice run on the real mat, exactly like a referee would. Requirements must be visible at the end of the match.</p>
+    </div>
+    <div class="calc">
+      <div class="calc-rows" id="calcRows"></div>
+      <aside class="total-box" aria-live="polite">
+        <div class="eyebrow">Total</div>
+        <div class="big" id="calcTotal">0</div>
+        <div id="calcBreak" style="font-size:.88rem;color:var(--muted)"></div>
+        <button class="btn" id="calcReset" type="button">Clear all</button>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section id="strategy" class="page" data-page="strategy">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">05 · Strategy</div>
+      <h2>The secrets of high-scoring teams</h2>
+      <p class="lead">Top teams on YouTube reach the full 530 points in about 2 minutes 16 seconds. You don't need that to win. You need a robot that scores the same high number every single time.</p>
+    </div>
+    <div class="secrets" id="secrets"></div>
+
+    <h3 style="margin:36px 0 12px">A starting run plan (group missions by area)</h3>
+    <p class="lead" style="margin-bottom:14px">Each "run" is one launch of one program. Fewer, well-planned runs save time. This plan is a starting point to test and change.</p>
+    <div class="runs-plan">
+      <div class="run-card"><span class="tag" style="color:#d8262e">RUN 1 · LEFT LAUNCH</span><b>West rainforest</b><p style="font-size:.9rem;color:var(--muted)">M03 Flip the Rock, M04 Lucky Leaves, M05 Reaching Roots</p></div>
+      <div class="run-card"><span class="tag" style="color:#d8262e">RUN 2 · LEFT LAUNCH</span><b>Tangled tree</b><p style="font-size:.9rem;color:var(--muted)">M08 Tangled, M09 Research Platform, M02 Exploding Seeds. Avoid the spider habitat (M10).</p></div>
+      <div class="run-card"><span class="tag" style="color:#2f6fd0">RUN 3 · RIGHT LAUNCH</span><b>North-east</b><p style="font-size:.9rem;color:var(--muted)">M12 Forest Elder, M07 Humongous Fungus, M06 Leafcutter Frenzy, mine dock</p></div>
+      <div class="run-card"><span class="tag" style="color:#2f6fd0">RUN 4 · RIGHT LAUNCH</span><b>City &amp; river</b><p style="font-size:.9rem;color:var(--muted)">M11 Window to the Past, city dock, M01 Drone Survey, farm dock</p></div>
+    </div>
+
+    <h3 style="margin:36px 0 12px">Points per mission, ranked by value for effort</h3>
+    <div class="table-wrap"><table id="valueTable"><thead><tr><th>Mission</th><th>Max points</th><th>Difficulty</th><th>Why it matters</th></tr></thead><tbody></tbody></table></div>
+  </div>
+</section>
+
+<section id="project" class="page" data-page="project">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">06 · Innovation &amp; engineering</div>
+      <h2>Judging: project, robot design and Core Values</h2>
+      <p class="lead">Both judged areas follow the Engineering Design Process. Judges want to hear your journey: what you tried, what failed, what you changed and why.</p>
+    </div>
+    <div class="flow" aria-label="Engineering Design Process">
+      <div class="step"><b>1 · Identify</b><span>Define the problem or the missions to attempt. Research what exists.</span></div>
+      <div class="step"><b>2 · Design</b><span>Brainstorm, plan, and make sure every member contributes.</span></div>
+      <div class="step"><b>3 · Create</b><span>Build the prototype, robot, attachments and code.</span></div>
+      <div class="step"><b>4 · Iterate</b><span>Test, collect feedback, record results and improve.</span></div>
+      <div class="step"><b>5 · Communicate</b><span>Explain your process and results clearly in 5 minutes.</span></div>
+    </div>
+    <div class="grid3" style="margin-top:18px">
+      <div class="card"><h3>Innovation Project</h3><p><b>Challenge:</b> identify a problem that puts biodiversity at risk and design an innovative solution that can help.</p><ul><li>Clear problem statement with research from several types of source</li><li>Talk to an expert and record their feedback</li><li>Prototype, model or drawing that explains your idea</li><li>Share it beyond the team: a class, an assembly, the community</li><li>Every member speaks in the 5-minute presentation</li></ul></div>
+      <div class="card"><h3>Robot Design</h3><ul><li>Explain your mission strategy: which missions, in what order, and why</li><li>Show your attachments and what each one does</li><li>Explain your code: sensors, My Blocks, how you made it reliable</li><li>Show test data: e.g. "Run 2 worked 9 out of 10 times after we added wall squaring"</li><li>Say who did what, so judges see everyone contributed</li></ul></div>
+      <div class="card"><h3>Core Values</h3><p>Discovery, Innovation, Impact, Inclusion, Teamwork and Fun.</p><ul><li>Criteria marked with a gear on the rubrics count twice: for that area and for Core Values</li><li>At every match a referee scores Gracious Professionalism: 3 is normal, 4 for going above and beyond, 2 for poor sportsmanship</li><li>Help other teams (Coopertition) and thank volunteers</li></ul></div>
+    </div>
+    <div class="note" style="margin-top:16px">Looking for a topic? See the <a href="#ideas">Project ideas</a> page. For the full step-by-step plan, use the <b>Innovation Project Pack</b> (guide, rubric and team workbook) your coach shared.</div>
+  </div>
+</section>
+
+<section id="ideas" class="page" data-page="ideas">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Innovation Project</div>
+      <h2>Project ideas to spark your research</h2>
+      <p class="lead">Your challenge: identify a problem that puts biodiversity at risk and design an innovative solution that can help. These ideas are starting points. Make one your own by finding a real local problem, talking to an expert and improving the idea.</p>
+    </div>
+    <h3 class="sub">How to choose your idea</h3>
+    <div class="choose">
+      <div class="card"><span class="step">1</span><h4>We care about it</h4><p>The whole team is interested and can agree on it.</p></div>
+      <div class="card"><span class="step">2</span><h4>It's a real problem</h4><p>We can find evidence that biodiversity is at risk.</p></div>
+      <div class="card"><span class="step">3</span><h4>We can reach an expert</h4><p>A teacher, ranger, scientist or organisation who can give feedback.</p></div>
+      <div class="card"><span class="step">4</span><h4>We can prototype it</h4><p>A model, drawing or demo is possible before January.</p></div>
+      <div class="card"><span class="step">5</span><h4>It's new or better</h4><p>It improves on what already exists, or combines ideas in a new way.</p></div>
+    </div>
+    <div class="gl-tools" style="margin-top:28px">
+      <div class="chips" id="ideaChips" role="group" aria-label="Filter ideas by habitat"></div>
+    </div>
+    <div class="ideas" id="ideaList"></div>
+    <div class="grid2" style="margin-top:22px">
+      <div class="card"><h3>Turn an idea into a problem statement</h3><p>Complete this sentence as a team:</p><p class="stmt"><b>[Who or what]</b> in <b>[place]</b> is at risk because <b>[cause]</b>. This matters because <b>[impact on biodiversity]</b>.</p><p>Then research what already exists, and write down what is still missing. That gap is where your innovation goes.</p></div>
+      <div class="card"><h3>Presenting with VR</h3><ul><li>Check with the event organiser that headsets and power are allowed in judging</li><li>Use VR for 30–60 seconds to show the problem or solution, not the whole talk</li><li>Mirror the headset to a laptop so judges can see without wearing it</li><li>Bring a backup video and printed screenshots</li><li>Make content with 360° photos, CoSpaces Edu, Blender 360° renders or Unity</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="circuit" class="page" data-page="circuit">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Innovation Project · Arduino</div>
+      <h2>Circuit Lab</h2>
+      <p class="lead">The innovation team's Arduino robot: how to assemble the circuit, the code, and a virtual simulator to test it over winter break. Content arrives here as soon as the circuit design is ready.</p>
+    </div>
+    <div class="soon"><span class="soon-dot" aria-hidden="true"></span><div><b>Coming soon</b><p>Your coach is preparing the circuit design. Check back here, or watch for an email.</p></div></div>
+    <div class="lab">
+      <div class="card slot"><span class="eyebrow">Step 1</span><h3>Assembly video</h3><div class="ph ph-video"><span class="play" aria-hidden="true"></span><p>Animated step-by-step build: each part placed in order, coloured wires with pin labels.</p></div></div>
+      <div class="card slot"><span class="eyebrow">Step 2</span><h3>Virtual simulator</h3><div class="ph"><svg viewBox="0 0 120 70" aria-hidden="true"><rect x="6" y="10" width="58" height="44" rx="4"/><circle cx="20" cy="22" r="3"/><path d="M64 24h20M64 34h28M64 44h20"/><circle cx="96" cy="34" r="8"/></svg><p>Open the circuit in your browser (Wokwi or Tinkercad), press Run, change the code and watch it respond.</p></div></div>
+      <div class="card slot"><span class="eyebrow">Step 3</span><h3>Wiring diagram</h3><div class="ph"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 15h40v20h40M10 35h25v20h60M10 55h15"/><circle cx="10" cy="15" r="3"/><circle cx="10" cy="35" r="3"/><circle cx="10" cy="55" r="3"/></svg><p>Every connection: which pin goes where, with wire colours.</p></div></div>
+      <div class="card slot"><span class="eyebrow">Step 4</span><h3>Parts list</h3><div class="ph"><div class="table-wrap" style="width:100%"><table><thead><tr><th>Part</th><th>Qty</th><th>Notes</th></tr></thead><tbody><tr><td>Arduino board</td><td class="num">–</td><td>Model to be confirmed</td></tr><tr><td>Sensors</td><td class="num">–</td><td>To be confirmed</td></tr><tr><td>Motors / driver</td><td class="num">–</td><td>To be confirmed</td></tr><tr><td>Power</td><td class="num">–</td><td>To be confirmed</td></tr></tbody></table></div></div></div>
+      <div class="card slot wide"><span class="eyebrow">Step 5</span><h3>The code, explained</h3><div class="ph"><pre class="code" style="width:100%;margin:0;border-radius:10px">// Arduino code will appear here
+void setup() {
+  // runs once
+}
+
+void loop() {
+  // runs again and again
+}</pre><p>Each line explained in plain words, so you can change it with confidence.</p></div></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div class="card"><h3>Get ready now</h3><ul><li>Learn the parts of an Arduino: digital pins, analog pins, 5V, GND</li><li>Try a free Wokwi or Tinkercad account and blink an LED</li><li>Revise <code>setup()</code>, <code>loop()</code>, <code>digitalWrite()</code> and <code>analogRead()</code></li></ul></div>
+      <div class="card"><h3>Safety first</h3><ul><li>Unplug power before changing any wire</li><li>Never connect 5V straight to GND</li><li>Check battery polarity (+ and −) before connecting</li><li>Ask a coach before using a new power supply</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="videos" class="page" data-page="videos">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">07 · Watch and learn</div>
+      <h2>Videos to study</h2>
+      <p class="lead">Watch with a notebook. For each top-team run, write down: which launch area, which missions per run, how they align the robot, and how fast they swap attachments.</p>
+    </div>
+    <div class="videos">
+      <a class="vid" href="https://www.youtube.com/watch?v=uhZZ8O1StiQ" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><b>Official BIOGLOW Robot Game Missions Video</b><p>FIRST LEGO League. Watch first: how every mission model moves and how it is scored.</p></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=fd2QyWyT3ac" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><b>BIOGLOW: Single Mission Runs</b><p>321 robots. Each mission solved on its own. Great for attachment ideas, one mission at a time.</p></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=R-TOvR7ae98" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><b>Full Score 530 Points in 2:16</b><p>Strg+R(obotics), Heidelberg. Study how they group missions into runs and save time.</p></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=shld3Yy_pxA" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><b>530 Max Points: Robotic Engineers</b><p>Another full-score run. Compare their run order with the Heidelberg team's.</p></a>
+      <a class="vid" href="https://www.youtube.com/watch?v=e2743i4jNr8" target="_blank" rel="noopener"><span class="play" aria-hidden="true"></span><b>Extra BIOGLOW video</b><p>Shared by your coach. Watch and note one new idea to try in the simulator.</p></a>
+    </div>
+  </div>
+</section>
+
+<section id="simulator" class="page" data-page="simulator">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">08 · Virtual robot</div>
+      <h2>BIOGLOW Simulator</h2>
+      <p class="lead">Drag blocks into a program, place the robot in a launch area, and press <b>Launch</b>. The field, missions, 2:30 match clock, precision tokens and scoring work like the real Robot Game. Your programs save in this browser.</p>
+    </div>
+
+    <div class="sim-bar">
+      <label for="runSel">Program</label>
+      <select id="runSel"></select>
+      <button class="btn" id="btnRename" type="button">Rename</button>
+      <span style="flex:1"></span>
+      <label><input type="checkbox" id="zones"> Show target zones</label>
+      <label><input type="checkbox" id="wobble"> Real-world wobble</label>
+      <label><input type="checkbox" id="oppTeam" checked> Opposing team on next table</label>
+      <label><input type="checkbox" id="inspect" checked> Passed inspection in 1 launch area (+20)</label>
+    </div>
+
+    <div class="sim">
+      <div class="pane">
+        <div class="pane-head"><span>Word blocks (like the SPIKE app)</span><span style="font-weight:500;color:var(--muted);font-family:var(--f-body)">Drag from the categories · drop on the left to delete</span></div>
+        <div id="blocklyDiv"></div>
+      </div>
+      <div class="pane">
+        <div class="pane-head">
+          <span>Field · 236 × 114 cm table</span>
+          <span style="display:flex;gap:8px;align-items:center;font-family:var(--f-body);font-weight:500">
+            <label for="simSpeed" style="color:var(--muted)">Speed</label>
+            <select id="simSpeed"><option value="1">1×</option><option value="2" selected>2×</option><option value="4">4×</option></select>
+          </span>
+        </div>
+        <div class="field-wrap"><canvas id="field" aria-label="Simulator field. Drag the robot to place it."></canvas></div>
+        <div class="hud">
+          <div><small>Match clock</small><b id="hClock">0:00</b></div>
+          <div><small>Score</small><b id="hScore">0</b></div>
+          <div><small>Precision tokens</small><b id="hTokens">6</b></div>
+          <div><small>Robot</small><b id="hPose" style="font-size:.85rem">–</b></div>
+        </div>
+        <div class="controls">
+          <label for="side">Launch area<select id="side"><option value="L">Left (red)</option><option value="R">Right (blue)</option></select></label>
+          <label for="posX">From side edge of mat (cm)<input type="number" id="posX" step="0.5" value="8"></label>
+          <label for="posY">Back of robot from near wall (cm)<input type="number" id="posY" step="0.5" value="3"></label>
+          <label for="posH">Facing (degrees)<select id="posH"><option value="0">0° · far wall</option><option value="45">45° · diagonal right</option><option value="90">90° · facing right</option><option value="-45">-45° · diagonal left</option><option value="-90">-90° · facing left</option></select></label>
+          <label for="dockMine">Mine dock<select id="dockMine"></select></label>
+          <label for="dockCity">City dock<select id="dockCity"></select></label>
+          <label for="dockFarm">Farm dock<select id="dockFarm"></select></label>
+          <label for="armStart">Arm C starts at<select id="armStart"><option value="0">0° (down)</option><option value="90">90° (up)</option></select></label>
+        </div>
+        <div class="launch-row">
+          <button class="btn primary" id="btnLaunch" type="button">▶ Launch</button>
+          <button class="btn" id="btnStop" type="button" disabled>■ Stop (interrupt)</button>
+          <button class="btn" id="btnPlace" type="button">Place at start</button>
+          <span style="flex:1"></span>
+          <button class="btn danger" id="btnReset" type="button">New match</button>
+        </div>
+        <div id="simMsg" role="status" aria-live="polite">Place the robot, pick a program and press Launch.</div>
+        <div class="legend">
+          <span><i style="background:#ffffff;border:1px solid #999"></i>Launch areas (home)</span>
+          <span><i style="background:#ffffff;border:2px solid #d8262e"></i>Docks (M13–M15)</span>
+          <span><i style="background:#1b1b1b"></i>Home side strips</span>
+          <span><i style="background:#111"></i>Black guide lines</span>
+          <span><i style="background:#16a34a;border-radius:50%"></i>Mission scored</span>
+          <span><i style="background:#e53935;border-radius:50%"></i>Penalty / disturbed</span>
+          <span><i style="background:#d8262e"></i>Mission number</span>
+        </div>
+        <div class="score-list" id="scoreList"></div>
+      </div>
+    </div>
+
+    <div class="below">
+      <div class="pane">
+        <div class="pane-head"><span>Python for the real SPIKE Prime hub</span><button class="btn" id="btnCopyPy" type="button">Copy Python</button></div>
+        <pre class="code" id="pyOut"></pre>
+      </div>
+      <div class="pane" style="display:grid;align-content:start">
+        <div class="pane-head"><span>From simulator to real robot</span></div>
+        <div style="padding:14px;display:grid;gap:10px;font-size:.92rem">
+          <p><b>Rebuild the blocks in the SPIKE app.</b> Every block here matches a SPIKE word block. Two are <b>My Blocks</b> you make once in SPIKE: <code>turn right for 90 degrees</code> (a gyro turn) and <code>move forward until color is black</code>.</p>
+          <p><b>Or paste the Python</b> into a new SPIKE Python project. Check the settings at the top: ports, wheel size and the yaw sign.</p>
+          <p><b>Use the same start position.</b> Measure with a ruler: the side of the robot from the mat edge, and the back of the robot from the near wall. A LEGO "jig" (a placing guide) makes this exact every time.</p>
+          <p><b>Expect small differences.</b> The real robot slips, batteries drop and models resist. Turn on <i>Real-world wobble</i> to practise writing code that survives this: use wall squaring, slower speeds near models, and line detection.</p>
+          <p><b>Simulator ports:</b> wheels A (left) + B (right), arm motor C, color sensor E facing down. Clockwise on motor C lifts the arm.</p>
+          <div class="pane-head" style="border-top:1px solid var(--line);margin:4px -14px 0">Share or back up your programs</div>
+          <div class="btns" style="margin-top:0"><button class="btn" id="btnExport" type="button">Copy all programs</button><button class="btn" id="btnImport" type="button">Import from box</button></div>
+          <textarea id="ioBox" aria-label="Paste program text here to import" placeholder="Paste program text from a teammate here, then press Import from box"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid2" style="margin-top:18px">
+      <div class="card"><h3>How the simulator scores missions</h3><p>The virtual robot has a tool point 5 cm in front of it (the white cross). A mission counts when the tool point is inside the mission's target zone (tick <i>Show target zones</i> to see them) and the robot does the right action there:</p><ul><li><b>Push:</b> drive forward slowly (movement speed 35% or less) inside the circle</li><li><b>Lift:</b> raise arm C (clockwise) to 70° or more inside the circle</li><li><b>Lower:</b> lower arm C to 10° or less after it was raised inside the circle</li><li><b>Fragile:</b> M10 habitats and the M04 katydid lose points if the robot body touches them</li></ul><p>This is a planning simulator, not a physics engine. It teaches paths, distances, turns, order and timing. Attachment design still happens on the real mat.</p></div>
+      <div class="card"><h3>Winter break challenge</h3><ul><li>Write one program per run from the run plan above</li><li>Get each run to score with wobble switched on, five times in a row</li><li>Complete a full match (four runs) inside 2:30 and record your best score</li><li>Copy your programs and send them to your coach before school starts</li></ul><p>Mission actions in the simulator are simplified. Use the rulebook and the official missions video to design the real attachments.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap">Made for our FLL BIOGLOW teams. Rules and points from the 2026/27 Robot Game Rulebook and Challenge Updates of 14 Oct 2026. When something here disagrees with the official documents, the official documents win.</div></footer>
+
+<script>
+(function(){
+"use strict";
+/* ======================= DATA ======================= */
+const TABLE_W=2362, TABLE_H=1143, MAT_X0=171, MAT_X1=2191, LAUNCH_R=480;
+const P=(px,py)=>({x:(px-95)*1.8435+MAT_X0, y:(py-48)*1.8435});
+const MISSIONS=[
+ {n:1,name:"Drone Survey",max:30,pos:P(573,600),d:"med",how:"Drone no longer touching the mat: 20. Bonus: LiDAR map completely flipped with the scan marker at least partly in the survey area: +10.",tip:"Close to the bottom middle. One lift action can launch the drone, then work out how to flip the map in the same visit."},
+ {n:2,name:"Exploding Seeds",max:30,pos:P(455,375),d:"easy",how:"Each seed no longer touching the stalk: 10 each.",tip:"A push mission near the farm. Collected seeds are also useful for Mission 14."},
+ {n:3,name:"Flip the Rock",max:30,pos:P(143,303),d:"easy",how:"Research flag down: 20. Bonus: rock returned to its original starting position: +10.",tip:"Close to the left launch area. A great first mission to practise straight driving and an arm action."},
+ {n:4,name:"Lucky Leaves",max:30,pos:P(176,133),d:"hard",how:"One leaf completely removed from the nest: 10. Bonus: second leaf removed with the katydid in its original position: +20. Katydid completely outside the leaf habitat at the end: mission scores 0.",tip:"Update 01: leaves are randomised and the katydid position is not told to you. Design an attachment that works for every arrangement and moves gently."},
+ {n:5,name:"Reaching Roots",max:20,pos:P(310,95),d:"med",how:"Plant root partially extended: 10, OR completely extended: 20 (only one counts).",tip:"Sits on the far wall shared with the other table. It also creates the M07 bonus for the other team."},
+ {n:6,name:"Leafcutter Frenzy",max:30,pos:P(918,95),d:"med",how:"Ant touching the nest and leaf fragments contained in the nest: 10 per fragment.",tip:"Move slowly. If you go too fast the leaf fragments scatter."},
+ {n:7,name:"Humongous Fungus",max:30,pos:P(987,95),d:"med",how:"Mycelium completely extended: 20. Bonus: connection with the opposing team's fully extended plant root: +10.",tip:"Coopertition! The bonus needs the other team's M05 root extended. Talk to the team on the next table before your match."},
+ {n:8,name:"Tangled",max:30,pos:P(388,120),d:"med",how:"The vine is touching the mat: 30.",tip:"30 points for one action. Update 03: the tree may or may not be taped at events, so practise both."},
+ {n:9,name:"Research Platform",max:30,pos:P(452,120),d:"med",how:"Platform raised: 10. Camera trap deployed: 10. Seed no longer touching the tree: 10.",tip:"Same tree as M08. Plan one visit that scores both missions."},
+ {n:10,name:"Fragile Microhabitats",max:20,pos:P(519,115),pos2:P(688,253),d:"easy",how:"Spider habitat in its original position: 10. Snail habitat in its original position: 10.",tip:"Free points: just don't touch them. Plan every robot path around these two models."},
+ {n:11,name:"Window to the Past",max:20,pos:P(858,343),d:"easy",how:"Root cover down, touching the mat: 20.",tip:"One simple downward action in the middle-right of the field."},
+ {n:12,name:"Forest Elder",max:30,pos:P(1142,258),d:"med",how:"Cane completely raised, touching the tree: 20. Support tie around the post: 10.",tip:"Close to the right launch area: a good first mission for a right-side run."},
+ {n:13,name:"Keystone Species",max:30,dock:true,d:"med",how:"Your team's keystone species on the restoration platform and the young trees raised: 30.",tip:"You build your own keystone species from bag 20. It counts as equipment, so it is checked at inspection and the team must identify it."},
+ {n:14,name:"Seeds of Renewal",max:30,dock:true,d:"med",how:"Seeds contained in the replantation station: 5 each. Bonus: also touching the mat: +5 each.",tip:"Deliver seeds collected from M02 and M09. In the simulator each delivered seed is worth 10 (both conditions)."},
+ {n:15,name:"Biocentric Architecture",max:40,dock:true,d:"hard",how:"Nesting canopy raised: 10. Garden skylight completely in: 10. Compost hatch completely opened: 10. Environmental bonus for the dock's greatest need (mine: canopy, city: skylight, farm: hatch): +10.",tip:"Choose the dock for this model so the bonus task is the one your robot does most easily."}
+];
+const DOCKS={mine:P(1128,112),farm:P(636,330),city:P(797,612)};
+const LINES=[[P(348,232),P(380,185),P(510,185)],[P(822,143),P(870,190),P(1010,190)],[P(608,437),P(650,510)]];
+const RIVERS=[[P(370,668),P(430,560),P(520,470),P(600,410),P(700,330),P(780,300),P(880,300),P(1000,280),P(1100,235),P(1190,228)],
+              [P(700,330),P(715,240),P(740,160),P(780,90),P(800,48)],
+              [P(620,410),P(690,470),P(740,540),P(760,620),P(770,668)],
+              [P(1000,280),P(1040,200),P(1090,140),P(1150,100),P(1190,90)]];
+
+const GLOSSARY=[
+ ["Robot game","FIRST LEGO League Challenge","The FLL division for ages 9–16: robot game, robot design, innovation project and Core Values."],
+ ["Program","BIOGLOW","The 2026/27 season challenge, all about biodiversity in a rainforest and nearby city."],
+ ["Program","Founders Edition","The classic FLL format (Explore and Challenge) using LEGO Education SPIKE. This is our division."],
+ ["Robot game","Match","A timed 2.5-minute round where your robot completes as many missions as possible. You get three; the best counts."],
+ ["Robot game","Mission","One or more tasks on the field that earn points. You can do missions in any order."],
+ ["Robot game","Mission model","A LEGO model on the field that the robot interacts with, such as the drone or the forest elder tree."],
+ ["Robot game","Field","The playing area inside the border walls: the mat, mission models and home areas."],
+ ["Robot game","Home","Your two home sections: the launch areas plus the side strips. Inside home you may touch the robot."],
+ ["Robot game","Launch area","The white quarter-circle at the bottom left or right. The robot and everything it will move must start completely inside it."],
+ ["Robot game","Launch","Starting the robot from rest, completely inside a launch area, so it moves on its own."],
+ ["Robot game","Run","One launch with one program. A match is usually 3–6 runs, swapping attachments in home between runs."],
+ ["Robot game","Technicians","Team members at the table handling the robot. Maximum two per side; others swap in from the same side."],
+ ["Robot game","Interruption","Touching the robot after launch. If it is outside home, you lose a precision token and must relaunch."],
+ ["Scoring","Precision tokens","You start with six tokens worth 50 points. Each interruption outside home costs one. 6 or 5 left = 50, 4 = 35, 3 = 25, 2 = 15, 1 = 10."],
+ ["Scoring","Equipment inspection","Before the match: if the robot and all equipment fit in one launch area under 30.5 cm (12 in) tall, you earn 20 points."],
+ ["Scoring","No Equipment Constraint","A symbol on some missions: the model cannot score if it is touching your equipment at the end of the match."],
+ ["Scoring","Scoresheet","The referee's form for your match. You agree the result together at the table."],
+ ["Scoring","Head referee","Makes the final decision at an event. When a call is unclear, teams get the benefit of the doubt."],
+ ["Scoring","Challenge Updates","Official rule changes during the season. They overrule the rulebook. Three so far (Lucky Leaves, docks, tree tape)."],
+ ["Robot design","Equipment","Everything you bring to the match: robot, attachments, keystone species model. All LEGO, in factory condition."],
+ ["Robot design","Driving base","The main robot chassis with the hub, two drive motors and wheels."],
+ ["Robot design","Attachment","A LEGO tool added to the robot for a mission: a hook, arm, pusher or scoop. Passive ones have no motor."],
+ ["Robot design","Controller / hub","The programmable brick. Only one is allowed per match, with at most four motors."],
+ ["Robot design","Sensors allowed","Only touch/force, color, distance/ultrasonic and gyro sensors, in any number."],
+ ["Robot design","Autonomous","The robot runs by itself with no remote control. No remote controllers of any kind are allowed."],
+ ["Coding","Gyro / yaw","The hub's built-in sensor that measures turning. Yaw is the robot's heading. Gyro turns are far more accurate than timed turns."],
+ ["Coding","Color sensor","Looks down at the mat and reports a color or reflected light. Use it to find the black lines."],
+ ["Coding","Reflected light","How much light bounces back to the color sensor (0–100%). White is high, black is low."],
+ ["Coding","Line following","Steering along the edge of a black line using the color sensor, so the robot ends in the same place every time."],
+ ["Coding","Wall squaring","Driving gently into a wall so the robot straightens itself. A cheap, very reliable way to reset your heading."],
+ ["Coding","My Block","A custom block you build in SPIKE, like 'gyro turn', so you can reuse it everywhere."],
+ ["Coding","Pseudocode","Writing the robot's steps in plain words before coding: 'drive 40 cm, lift arm, back up 40 cm'."],
+ ["Coding","Jig","A LEGO placing guide that puts the robot in exactly the same start position every launch."],
+ ["Strategy","Mission strategy","Which missions to attempt, in which order and in which runs."],
+ ["Strategy","Interchangeable docks","Three docks (mine, city, farm) hold missions 13–15. You choose which model goes where before the match."],
+ ["Strategy","Keystone species","A species that keeps its ecosystem in balance. In M13 you build your own LEGO keystone species from bag 20."],
+ ["Strategy","Dual Lock","3M fasteners that hold mission models to the mat. You may not separate them during a match."],
+ ["Judging","Judging session","A session with judges where you present your innovation project and robot design, then answer questions."],
+ ["Judging","Rubric","The judges' scoring guide: 1 Beginning, 2 Developing, 3 Accomplished, 4 Exceeds."],
+ ["Judging","Engineering Design Process","Identify → Design → Create → Iterate → Communicate. Both judged areas follow it."],
+ ["Judging","Engineering Notebook","Your team's record of ideas, code notes, tests and changes. Evidence for the judges."],
+ ["Judging","Iterate","Test, learn, improve and test again. Judges reward clear evidence of improvement."],
+ ["Judging","Innovation Project","Your research project: a biodiversity problem and an innovative solution, presented live in 5 minutes."],
+ ["Judging","Project Sparks","Four starter ideas from the notebook: drones, plant study tools, animal monitoring and land restoration."],
+ ["Core Values","Core Values","Discovery, Innovation, Impact, Inclusion, Teamwork and Fun."],
+ ["Core Values","Gracious Professionalism","High-quality work while respecting others. Referees score it at every match: 2, 3 or 4."],
+ ["Core Values","Coopertition","Helping and cooperating with other teams even while competing. M07's bonus needs it."],
+ ["Core Values","Biodiversity","The variety of plants, animals, fungi and other living things in an ecosystem. The theme of BIOGLOW."]
+];
+
+const SECRETS=[
+ ["Grab the 70 free points","Pass inspection in one launch area (+20) and never touch the robot outside home (6 tokens = +50). That's 70 points before any mission."],
+ ["Never touch the fragile habitats","M10 gives 20 points for doing nothing. Plan every path to avoid the spider and snail habitats."],
+ ["Consistency beats a lucky high score","Only your best of three matches counts, but you need it to work under pressure. A run that works 9 times out of 10 beats one that works 5 out of 10."],
+ ["Plan runs by area","Group nearby missions into one run. Every return to home costs time. Top teams use 4–6 runs."],
+ ["Budget your 150 seconds","Time each run and each attachment swap. Aim for runs under 25 seconds and swaps under 5 seconds."],
+ ["Use a jig and the launch-area grid","Start in exactly the same place every time. A 1° error at launch becomes several centimetres across the field."],
+ ["Square on walls","Back gently into a wall to straighten the robot mid-run. It is free accuracy."],
+ ["Turn with the gyro","Gyro turns are much more accurate than timed or wheel-degree turns. Reset yaw at the start of every run."],
+ ["Find the black lines","Three black guide lines are on the mat. Drive until the color sensor sees black to know exactly where you are."],
+ ["Slow down near models","Fast for long straight drives, slow for the last few centimetres. Leaf fragments and the katydid punish speed."],
+ ["Design quick-swap attachments","Attachments that drop on and lift off without pins save seconds and avoid mistakes."],
+ ["Choose docks smartly","Put the M15 model on the dock where its environmental bonus is easiest for your robot."],
+ ["Talk to the other team","M07's bonus needs the opposing team's root extended. Coopertition earns points and Core Values."],
+ ["Read the Challenge Updates","Updates overrule the rulebook. Lucky Leaves is randomised; docks may be released with the built-in latch; the tree may be taped."],
+ ["Practise on real tables","Event tables differ: walls, mat smoothness, tape. Practise on a table with walls and adapt calmly."],
+ ["Keep batteries charged","A low battery changes speed and distance. Charge before every practice and every match."]
+];
+
+/* ======================= FIELD DRAWING ======================= */
+function rng(seed){return function(){seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};}
+function dockAssignments(){
+  const g=id=>{const el=document.getElementById(id);return el?parseInt(el.value,10):null;};
+  return {mine:g('dockMine')||15,city:g('dockCity')||13,farm:g('dockFarm')||14};
+}
+function missionPos(m){
+  if(!m.dock) return m.pos;
+  const a=dockAssignments();
+  for(const k in a){if(a[k]===m.n) return DOCKS[k];}
+  return DOCKS.mine;
+}
+function poly(ctx,pts){ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i].x,pts[i].y);ctx.stroke();}
+function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+const ZONE_R=80, KATYDID_R=40;
+const FARM={a:P(470,250),b:P(700,400)}, CITY1={a:P(760,440),b:P(930,668)}, CITY2={a:P(920,385),b:P(1105,470)};
+function inRect(x,y,R,pad){pad=pad||0;return x>R.a.x-pad&&x<R.b.x+pad&&y>R.a.y-pad&&y<R.b.y+pad;}
+function crown(ctx,x,y,r,c1,c2,shadow){
+  if(shadow){ctx.fillStyle="rgba(10,30,12,.35)";ctx.beginPath();ctx.arc(x+r*.18,y+r*.22,r,0,7);ctx.fill();}
+  const g=ctx.createRadialGradient(x-r*.35,y-r*.4,r*.1,x,y,r);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+}
+let BG=null;
+function buildBG(){
+  const W=1800,H=Math.round(W*TABLE_H/TABLE_W),c=document.createElement("canvas");c.width=W;c.height=H;
+  const ctx=c.getContext("2d");ctx.scale(W/TABLE_W,W/TABLE_W);
+  ctx.fillStyle="#141414";ctx.fillRect(0,0,TABLE_W,TABLE_H);
+  ctx.save();ctx.beginPath();ctx.rect(MAT_X0,0,MAT_X1-MAT_X0,TABLE_H);ctx.clip();
+  ctx.fillStyle="#2d6530";ctx.fillRect(MAT_X0,0,MAT_X1-MAT_X0,TABLE_H);
+  const r=rng(11);
+  // forest floor clearings (orange-brown earth like the real mat)
+  [[P(300,215),90],[P(240,320),60],[P(1120,120),80],[P(1060,280),50],[P(560,520),55],[P(1150,330),45]].forEach(([p,rad])=>{ctx.fillStyle="#c9864a";ctx.beginPath();ctx.ellipse(p.x,p.y,rad*1.6,rad,0.4,0,7);ctx.fill();});
+  // canopy
+  const greens=[["#b7e27a","#3f8b37"],["#8fd062","#2b6a2b"],["#c9ea8d","#55993b"],["#6fbc55","#1f5424"],["#a4d96f","#33772f"],["#d6ef9c","#5f9f3e"]];
+  for(let i=0;i<2600;i++){const x=MAT_X0+r()*(MAT_X1-MAT_X0),y=r()*TABLE_H,rad=20+r()*40;
+    if(inRect(x,y,FARM,10)||inRect(x,y,CITY1,10)||inRect(x,y,CITY2,10))continue;
+    const g=greens[Math.floor(r()*greens.length)];crown(ctx,x,y,rad,g[0],g[1],true);
+    if(r()<.35){ctx.fillStyle="rgba(255,255,255,.18)";ctx.beginPath();ctx.arc(x-rad*.3,y-rad*.3,rad*.35,0,7);ctx.fill();}
+    if(r()<.04){ctx.fillStyle=["#ff6fa8","#ffd23f","#ff8a3d"][Math.floor(r()*3)];ctx.beginPath();ctx.arc(x+rad*.2,y-rad*.1,6,0,7);ctx.fill();}}
+  // farm: plots with crop rows
+  const fa=FARM.a,fb=FARM.b;ctx.fillStyle="#e0b07a";roundRect(ctx,fa.x,fa.y,fb.x-fa.x,fb.y-fa.y,28);ctx.fill();
+  ctx.fillStyle="#b9773f";roundRect(ctx,fa.x+20,fa.y+150,(fb.x-fa.x)*.45,fb.y-fa.y-170,10);ctx.fill();
+  ctx.strokeStyle="#7a4a22";ctx.lineWidth=7;for(let x=fa.x+34;x<fa.x+20+(fb.x-fa.x)*.45;x+=24){ctx.beginPath();ctx.moveTo(x,fa.y+160);ctx.lineTo(x,fb.y-30);ctx.stroke();}
+  ctx.fillStyle="#7fbf4a";for(let y=fa.y+30;y<fa.y+130;y+=28)for(let x=fa.x+30;x<fb.x-30;x+=26){ctx.beginPath();ctx.arc(x,y,8,0,7);ctx.fill();}
+  ctx.fillStyle="#f3d9a8";roundRect(ctx,fa.x+(fb.x-fa.x)*.55,fa.y+160,(fb.x-fa.x)*.38,fb.y-fa.y-180,10);ctx.fill();
+  // barns
+  [[fa.x+(fb.x-fa.x)*.62,fa.y+190],[fa.x+(fb.x-fa.x)*.8,fa.y+230]].forEach(([x,y])=>{ctx.fillStyle="#c23a2e";ctx.fillRect(x,y,70,50);ctx.fillStyle="#8e2219";ctx.beginPath();ctx.moveTo(x-6,y);ctx.lineTo(x+35,y-26);ctx.lineTo(x+76,y);ctx.closePath();ctx.fill();});
+  // city
+  [CITY1,CITY2].forEach(C=>{ctx.fillStyle="#a6abb0";roundRect(ctx,C.a.x,C.a.y,C.b.x-C.a.x,C.b.y-C.a.y,24);ctx.fill();});
+  ctx.strokeStyle="#5f656b";ctx.lineWidth=26;
+  poly(ctx,[{x:CITY1.a.x+20,y:CITY1.a.y+90},{x:CITY1.b.x-20,y:CITY1.a.y+90}]);poly(ctx,[{x:(CITY1.a.x+CITY1.b.x)/2,y:CITY1.a.y+20},{x:(CITY1.a.x+CITY1.b.x)/2,y:TABLE_H}]);
+  poly(ctx,[{x:CITY2.a.x+10,y:(CITY2.a.y+CITY2.b.y)/2},{x:CITY2.b.x-10,y:(CITY2.a.y+CITY2.b.y)/2}]);
+  ctx.strokeStyle="#f2f2f2";ctx.lineWidth=3;ctx.setLineDash([16,14]);
+  poly(ctx,[{x:CITY1.a.x+20,y:CITY1.a.y+90},{x:CITY1.b.x-20,y:CITY1.a.y+90}]);poly(ctx,[{x:(CITY1.a.x+CITY1.b.x)/2,y:CITY1.a.y+20},{x:(CITY1.a.x+CITY1.b.x)/2,y:TABLE_H}]);ctx.setLineDash([]);
+  const roofs=["#d9534f","#f0ad4e","#5b8def","#ffffff","#e2e2e2","#8fd16a"];
+  for(let i=0;i<34;i++){const C=r()<.65?CITY1:CITY2;const w=40+r()*50,h=34+r()*44,x=C.a.x+15+r()*(C.b.x-C.a.x-w-30),y=C.a.y+15+r()*(C.b.y-C.a.y-h-30);
+    if(C===CITY1&&(Math.abs(y+h/2-(CITY1.a.y+90))<45||Math.abs(x+w/2-(CITY1.a.x+CITY1.b.x)/2)<45))continue;
+    ctx.fillStyle="rgba(0,0,0,.25)";ctx.fillRect(x+6,y+6,w,h);ctx.fillStyle=roofs[Math.floor(r()*roofs.length)];ctx.fillRect(x,y,w,h);
+    if(r()<.4){ctx.fillStyle="#2a4f8f";for(let k=0;k<3;k++)ctx.fillRect(x+6+k*(w-12)/3,y+6,(w-12)/3-4,h-12);}}
+  // sports field
+  ctx.fillStyle="#3f9b3f";ctx.fillRect(CITY2.a.x+30,CITY2.a.y+20,120,70);ctx.strokeStyle="#fff";ctx.lineWidth=3;ctx.strokeRect(CITY2.a.x+36,CITY2.a.y+26,108,58);
+  // rivers with sandy banks
+  ctx.lineCap="round";ctx.lineJoin="round";
+  for(const rv of RIVERS){ctx.strokeStyle="#d9c78f";ctx.lineWidth=70;poly(ctx,rv);}
+  for(const rv of RIVERS){ctx.strokeStyle="#3b93d0";ctx.lineWidth=50;poly(ctx,rv);}
+  for(const rv of RIVERS){ctx.strokeStyle="#7cc6f0";ctx.lineWidth=16;poly(ctx,rv);}
+  // bridge
+  const br=P(700,420);ctx.fillStyle="#8a5a33";ctx.save();ctx.translate(br.x,br.y);ctx.rotate(-.5);ctx.fillRect(-90,-14,180,28);ctx.restore();
+  ctx.restore();
+  // launch areas with grid
+  for(const L of [{c:MAT_X0,a0:-Math.PI/2,a1:0,col:"#d8262e"},{c:MAT_X1,a0:Math.PI,a1:Math.PI*1.5,col:"#2f6fd0"}]){
+    ctx.save();ctx.beginPath();ctx.moveTo(L.c,TABLE_H);ctx.arc(L.c,TABLE_H,LAUNCH_R,L.a0,L.a1);ctx.closePath();ctx.fillStyle="#fbfbf7";ctx.fill();ctx.clip();
+    ctx.strokeStyle="rgba(0,0,0,.10)";ctx.lineWidth=2;
+    for(let x=L.c-LAUNCH_R;x<=L.c+LAUNCH_R;x+=50){ctx.beginPath();ctx.moveTo(x,TABLE_H-LAUNCH_R);ctx.lineTo(x,TABLE_H);ctx.stroke();}
+    for(let y=TABLE_H;y>=TABLE_H-LAUNCH_R;y-=50){ctx.beginPath();ctx.moveTo(L.c-LAUNCH_R,y);ctx.lineTo(L.c+LAUNCH_R,y);ctx.stroke();}
+    ctx.strokeStyle="rgba(0,0,0,.25)";ctx.lineWidth=3;for(let a=0;a<=90;a+=10){const t=a*Math.PI/180;const dx=L.c===MAT_X0?Math.cos(t):-Math.cos(t);ctx.beginPath();ctx.moveTo(L.c+dx*(LAUNCH_R-30),TABLE_H-Math.sin(t)*(LAUNCH_R-30));ctx.lineTo(L.c+dx*LAUNCH_R,TABLE_H-Math.sin(t)*LAUNCH_R);ctx.stroke();}
+    ctx.restore();ctx.beginPath();ctx.arc(L.c,TABLE_H,LAUNCH_R,L.a0,L.a1);ctx.strokeStyle=L.col;ctx.lineWidth=12;ctx.stroke();
+  }
+  ctx.fillStyle="#d8262e";ctx.fillRect(MAT_X0-6,0,8,TABLE_H-LAUNCH_R);ctx.fillStyle="#2f6fd0";ctx.fillRect(MAT_X1-2,0,8,TABLE_H-LAUNCH_R);
+  // printed logos in launch areas
+  ctx.fillStyle="#d8262e";roundRect(ctx,MAT_X0+40,TABLE_H-150,170,44,10);ctx.fill();ctx.fillStyle="#fff";ctx.font="800 24px Sora, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("CHALLENGE",MAT_X0+125,TABLE_H-127);
+  ctx.fillStyle="#c6f0a0";roundRect(ctx,MAT_X1-230,TABLE_H-210,190,54,10);ctx.fill();ctx.strokeStyle="#2c5d1f";ctx.lineWidth=3;ctx.stroke();ctx.fillStyle="#173d10";ctx.font="800 28px Sora, sans-serif";ctx.fillText("BIOGLOW",MAT_X1-135,TABLE_H-182);
+  // black guide lines
+  ctx.lineCap="round";ctx.strokeStyle="#ffffff";ctx.lineWidth=36;for(const l of LINES)poly(ctx,l);
+  ctx.strokeStyle="#111";ctx.lineWidth=22;for(const l of LINES)poly(ctx,l);
+  return c;
+}
+/* ---- mission model icons (local coords, ~150 mm) ---- */
+function badge(ctx,n,x,y,col){ctx.fillStyle=col||"#d8262e";roundRect(ctx,x-30,y-25,60,50,12);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();ctx.fillStyle="#fff";ctx.font="800 30px Sora, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(n).padStart(2,"0"),x,y+1);}
+function brick(ctx,x,y,w,h,col){ctx.fillStyle="rgba(0,0,0,.3)";ctx.fillRect(x+5,y+6,w,h);ctx.fillStyle=col;ctx.fillRect(x,y,w,h);ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=3;ctx.strokeRect(x,y,w,h);
+  ctx.fillStyle="rgba(255,255,255,.35)";for(let i=x+10;i<x+w-4;i+=20)for(let j=y+10;j<y+h-4;j+=20){ctx.beginPath();ctx.arc(i,j,5,0,7);ctx.fill();}}
+function icon(ctx,n,ms){
+  ctx.lineCap="round";ctx.lineJoin="round";
+  switch(n){
+  case 1:{brick(ctx,-60,-45,120,90,"#7c8590");const up=ms&&ms.done&&ms.done[0];ctx.save();if(up){ctx.translate(-10,-25);ctx.scale(1.15,1.15);}
+    ctx.strokeStyle="#222";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-34,-34);ctx.lineTo(34,34);ctx.moveTo(34,-34);ctx.lineTo(-34,34);ctx.stroke();
+    ctx.fillStyle="rgba(220,230,240,.85)";[[-34,-34],[34,-34],[34,34],[-34,34]].forEach(([a,b])=>{ctx.beginPath();ctx.arc(a,b,17,0,7);ctx.fill();});
+    ctx.fillStyle="#ffd500";roundRect(ctx,-16,-16,32,32,6);ctx.fill();ctx.restore();
+    ctx.fillStyle=ms&&ms.done&&ms.done[1]?"#f39c3d":"#f7d36b";ctx.fillRect(48,10,46,34);ctx.strokeStyle="#7a4a12";ctx.lineWidth=3;ctx.strokeRect(48,10,46,34);break;}
+  case 2:{ctx.strokeStyle="#6b4523";ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(0,60);ctx.lineTo(0,-30);ctx.stroke();
+    ctx.fillStyle="#8b5a2b";ctx.beginPath();ctx.ellipse(0,-45,30,22,0,0,7);ctx.fill();ctx.fillStyle="#5d3a17";ctx.beginPath();ctx.ellipse(0,-45,14,22,0,0,7);ctx.fill();
+    const out=ms?(ms.done[0]?1:0)+(ms.done[1]?1:0)+(ms.done[2]?1:0):0;
+    for(let i=0;i<3;i++){const fl=i<out;ctx.fillStyle="#f2e2b0";ctx.beginPath();ctx.ellipse(fl?-60+i*55:-18+i*18,fl?70:-45,9,6,i,0,7);ctx.fill();ctx.strokeStyle="#7a5a2a";ctx.lineWidth=2;ctx.stroke();}
+    ctx.fillStyle="#4c9a3a";ctx.beginPath();ctx.ellipse(-22,10,24,10,-.6,0,7);ctx.fill();ctx.beginPath();ctx.ellipse(22,24,24,10,.6,0,7);ctx.fill();break;}
+  case 3:{ctx.fillStyle="rgba(0,0,0,.3)";ctx.beginPath();ctx.ellipse(8,10,62,44,0,0,7);ctx.fill();
+    const g=ctx.createRadialGradient(-20,-18,6,0,0,64);g.addColorStop(0,"#c9c9c9");g.addColorStop(1,"#6e6e6e");ctx.fillStyle=g;
+    ctx.beginPath();ctx.moveTo(-58,0);ctx.lineTo(-40,-38);ctx.lineTo(10,-48);ctx.lineTo(55,-20);ctx.lineTo(58,22);ctx.lineTo(18,44);ctx.lineTo(-40,36);ctx.closePath();ctx.fill();
+    const down=ms&&ms.done[0];ctx.strokeStyle="#3a3a3a";ctx.lineWidth=6;ctx.beginPath();if(down){ctx.moveTo(40,30);ctx.lineTo(95,40);}else{ctx.moveTo(40,10);ctx.lineTo(40,-70);}ctx.stroke();
+    ctx.fillStyle="#e23a2e";ctx.beginPath();if(down){ctx.moveTo(95,40);ctx.lineTo(80,70);ctx.lineTo(70,36);}else{ctx.moveTo(40,-70);ctx.lineTo(78,-58);ctx.lineTo(40,-44);}ctx.closePath();ctx.fill();break;}
+  case 4:{ctx.strokeStyle="#7b5130";ctx.lineWidth=16;ctx.beginPath();ctx.ellipse(0,0,64,50,0,0,7);ctx.stroke();ctx.strokeStyle="#a0703f";ctx.lineWidth=5;
+    for(let a=0;a<6.28;a+=.5){ctx.beginPath();ctx.moveTo(Math.cos(a)*54,Math.sin(a)*40);ctx.lineTo(Math.cos(a+.35)*72,Math.sin(a+.35)*58);ctx.stroke();}
+    const taken=ms?(ms.done[0]?1:0)+(ms.done[1]?1:0):0;
+    for(let i=0;i<2;i++){ctx.fillStyle=i<taken?"rgba(90,160,70,.25)":"#5fb04a";ctx.save();ctx.translate(i?24:-24,i?-10:12);ctx.rotate(i?.7:-.5);ctx.beginPath();ctx.ellipse(0,0,30,13,0,0,7);ctx.fill();ctx.restore();}
+    ctx.save();if(ms&&ms.inner){ctx.translate(90,60);ctx.rotate(1.2);}ctx.fillStyle="#9be35a";ctx.beginPath();ctx.ellipse(0,0,22,9,.3,0,7);ctx.fill();ctx.strokeStyle="#3b7a1d";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(18,-4);ctx.lineTo(42,-22);ctx.moveTo(18,0);ctx.lineTo(44,-12);ctx.moveTo(-6,6);ctx.lineTo(-22,22);ctx.moveTo(6,8);ctx.lineTo(0,26);ctx.stroke();ctx.restore();break;}
+  case 5:{crown(ctx,0,-30,36,"#c5ea8a","#3d8a35",true);const ext=ms?(ms.done[1]?2:ms.done[0]?1:0):0;ctx.strokeStyle="#7a4a22";ctx.lineWidth=7;
+    const L=30+ext*35;[[-.6],[0],[.6]].forEach(([a])=>{ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(Math.sin(a)*20,L*.5,Math.sin(a)*L*.8,L);ctx.stroke();});brick(ctx,-30,-8,60,16,"#c08a4a");break;}
+  case 6:{ctx.fillStyle="#a8743f";ctx.beginPath();ctx.ellipse(0,10,62,42,0,0,7);ctx.fill();ctx.fillStyle="#6a4422";ctx.beginPath();ctx.ellipse(0,4,18,12,0,0,7);ctx.fill();
+    const got=ms?(ms.done[0]?1:0)+(ms.done[1]?1:0)+(ms.done[2]?1:0):0;
+    for(let i=0;i<3;i++){const inn=i<got;ctx.fillStyle="#55b043";ctx.save();ctx.translate(inn?-26+i*26:-70+i*70,inn?10:-60);ctx.rotate(i);ctx.beginPath();ctx.moveTo(0,-14);ctx.lineTo(14,10);ctx.lineTo(-14,10);ctx.closePath();ctx.fill();ctx.restore();}
+    ctx.fillStyle="#1d1d1d";[[30,34],[44,26],[-40,36]].forEach(([a,b])=>{ctx.beginPath();ctx.ellipse(a,b,7,4,.4,0,7);ctx.fill();});break;}
+  case 7:{ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=4;const ext=ms&&ms.done[0];
+    for(let i=0;i<6;i++){ctx.beginPath();ctx.moveTo(0,10);ctx.quadraticCurveTo(-40+i*16,40,-60+i*24,ext?95:55);ctx.stroke();}
+    [[-30,0,26,"#e0582f"],[18,-14,32,"#f08a3a"],[34,22,20,"#d94a2a"]].forEach(([x,y,r2,c])=>{ctx.fillStyle="#f3ead8";ctx.fillRect(x-6,y,12,r2*.9);ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r2,Math.PI,0);ctx.closePath();ctx.fill();ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(x-r2*.35,y-r2*.45,4,0,7);ctx.arc(x+r2*.3,y-r2*.6,3,0,7);ctx.fill();});break;}
+  case 8:{ctx.fillStyle="#5b3a1e";ctx.beginPath();ctx.arc(0,0,30,0,7);ctx.fill();crown(ctx,0,0,62,"#4f9a3f","#1e4e22",true);
+    ctx.strokeStyle=ms&&ms.done[0]?"rgba(60,150,50,.4)":"#9ee35c";ctx.lineWidth=7;ctx.beginPath();for(let a=0;a<12.56;a+=.3){const rr=20+a*3.4;ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);}ctx.stroke();
+    if(ms&&ms.done[0]){ctx.strokeStyle="#9ee35c";ctx.beginPath();ctx.moveTo(40,40);ctx.quadraticCurveTo(80,60,110,90);ctx.stroke();}break;}
+  case 9:{crown(ctx,0,0,50,"#8ccf5d","#2b6c2b",true);const up=ms&&ms.done[0];ctx.fillStyle="#b07a45";ctx.save();if(up)ctx.scale(1.15,1.15);ctx.fillRect(-36,-36,72,72);ctx.strokeStyle="#6b4523";ctx.lineWidth=4;
+    for(let i=-36;i<=36;i+=18){ctx.beginPath();ctx.moveTo(i,-36);ctx.lineTo(i,36);ctx.stroke();}ctx.restore();
+    ctx.fillStyle=ms&&ms.done[1]?"#2a2a2a":"#555";ctx.fillRect(40,-12,26,22);ctx.fillStyle="#7ad0ff";ctx.beginPath();ctx.arc(53,-1,6,0,7);ctx.fill();
+    if(!(ms&&ms.done[2])){ctx.fillStyle="#f2e2b0";ctx.beginPath();ctx.ellipse(-10,-48,9,6,0,0,7);ctx.fill();}break;}
+  case 10:{ctx.strokeStyle="rgba(255,255,255,.9)";ctx.lineWidth=3;for(let a=0;a<6.28;a+=.785){ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*50,Math.sin(a)*50);ctx.stroke();}
+    for(let rr=14;rr<=50;rr+=12){ctx.beginPath();for(let a=0;a<=6.3;a+=.785)ctx.lineTo(Math.cos(a)*rr,Math.sin(a)*rr);ctx.stroke();}
+    ctx.fillStyle="#222";ctx.beginPath();ctx.arc(8,-6,8,0,7);ctx.fill();break;}
+  case 100:{ctx.fillStyle="#9fd27a";ctx.beginPath();ctx.ellipse(-6,18,40,12,0,0,7);ctx.fill();
+    const g=ctx.createRadialGradient(6,-4,4,6,-4,34);g.addColorStop(0,"#ffcf7a");g.addColorStop(1,"#c56a1e");ctx.fillStyle=g;ctx.beginPath();ctx.arc(6,-4,32,0,7);ctx.fill();
+    ctx.strokeStyle="#7a3c0c";ctx.lineWidth=4;ctx.beginPath();for(let a=0;a<12;a+=.25){const rr=a*2.6;ctx.lineTo(6+Math.cos(a)*rr,-4+Math.sin(a)*rr);}ctx.stroke();break;}
+  case 11:{ctx.fillStyle="#6b4523";ctx.fillRect(-55,-50,110,100);ctx.fillStyle="#3c2512";ctx.fillRect(-45,-40,90,80);
+    ctx.strokeStyle="#c89458";ctx.lineWidth=5;for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo(-40+i*20,-38);ctx.quadraticCurveTo(-30+i*15,0,-35+i*18,38);ctx.stroke();}
+    if(!(ms&&ms.done[0])){ctx.fillStyle="#4f8f3a";ctx.fillRect(-48,-44,96,88);ctx.strokeStyle="#2f5f20";ctx.lineWidth=4;ctx.strokeRect(-48,-44,96,88);}else{ctx.fillStyle="#4f8f3a";ctx.fillRect(-48,44,96,26);}break;}
+  case 12:{ctx.strokeStyle="#5b3a1e";ctx.lineWidth=26;ctx.beginPath();ctx.moveTo(-10,60);ctx.quadraticCurveTo(-10,0,30,-30);ctx.stroke();crown(ctx,38,-40,58,"#7cbf52","#244f20",true);crown(ctx,0,-60,36,"#94d062","#2e6a28",false);
+    const up=ms&&ms.done[0];ctx.strokeStyle="#c8a06a";ctx.lineWidth=9;ctx.beginPath();ctx.moveTo(-60,60);ctx.lineTo(up?14:-60,up?-10:-10);ctx.stroke();
+    ctx.fillStyle="#8a5a33";ctx.fillRect(-72,40,24,30);if(ms&&ms.done[1]){ctx.strokeStyle="#e8e2d0";ctx.lineWidth=6;ctx.beginPath();ctx.arc(-60,48,18,0,7);ctx.stroke();}break;}
+  case 13:{brick(ctx,-50,-30,100,60,"#9aa3ad");const up=ms&&ms.done[0];
+    [[-28,0],[0,-8],[28,2]].forEach(([x,y])=>{ctx.strokeStyle="#6b4523";ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(x,y+18);ctx.lineTo(x,y-(up?12:2));ctx.stroke();crown(ctx,x,y-(up?20:8),up?16:10,"#c5ea8a","#3d8a35",false);});
+    if(up){ctx.fillStyle="#f2a93b";ctx.beginPath();ctx.ellipse(0,26,16,9,0,0,7);ctx.fill();}break;}
+  case 14:{brick(ctx,-50,-34,100,68,"#8a5a33");ctx.fillStyle="#3b2414";ctx.fillRect(-38,-22,76,44);const k=ms?(ms.done[0]?1:0)+(ms.done[1]?1:0)+(ms.done[2]?1:0):0;
+    for(let i=0;i<k;i++){ctx.fillStyle="#f2e2b0";ctx.beginPath();ctx.ellipse(-22+i*22,0,8,5,i,0,7);ctx.fill();crown(ctx,-22+i*22,-8,7,"#c5ea8a","#3d8a35",false);}break;}
+  case 15:{brick(ctx,-50,-40,100,80,"#e8e2d0");ctx.fillStyle="#3f8f3a";ctx.beginPath();ctx.moveTo(-58,-40);ctx.lineTo(0,-72);ctx.lineTo(58,-40);ctx.closePath();ctx.fill();
+    ctx.fillStyle=ms&&ms.done[1]?"#bfe8ff":"#5b8def";ctx.fillRect(-14,-58,28,16);
+    if(ms&&ms.done[0]){ctx.fillStyle="#b07a45";ctx.fillRect(-62,-70,30,10);}
+    ctx.fillStyle=ms&&ms.done[2]?"#3b2414":"#8a5a33";ctx.fillRect(18,8,26,30);break;}
+  }
+}
+function drawField(ctx,W,opts){
+  opts=opts||{};if(!BG)BG=buildBG();
+  ctx.drawImage(BG,0,0,W,W*TABLE_H/TABLE_W);
+  const s=W/TABLE_W;ctx.save();ctx.scale(s,s);
+  const st=opts.state||null,da=dockAssignments();
+  // docks
+  for(const k in DOCKS){const d=DOCKS[k];ctx.fillStyle="#ffffff";ctx.strokeStyle="#d8262e";ctx.lineWidth=12;roundRect(ctx,d.x-75,d.y-70,150,140,26);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#d8262e";ctx.font="700 22px Inter, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(k.toUpperCase()+" DOCK",d.x,d.y+92);}
+  for(const m of MISSIONS){
+    const list=[{p:missionPos(m),ic:m.n}];if(m.pos2)list.push({p:m.pos2,ic:100});
+    list.forEach((it,ix)=>{const p=it.p,ms=st?st.ms[m.n]:null,hi=opts.highlight===m.n;
+      if(opts.zones||hi){ctx.beginPath();ctx.arc(p.x,p.y,ZONE_R,0,7);ctx.fillStyle=hi?"rgba(47,211,167,.28)":"rgba(255,255,255,.10)";ctx.fill();ctx.setLineDash([14,10]);ctx.lineWidth=hi?10:5;ctx.strokeStyle=hi?"#2fd3a7":"rgba(255,255,255,.9)";ctx.stroke();ctx.setLineDash([]);
+        if(m.n===4){ctx.beginPath();ctx.arc(p.x,p.y,KATYDID_R,0,7);ctx.strokeStyle="rgba(255,230,0,.95)";ctx.lineWidth=4;ctx.stroke();}}
+      ctx.save();ctx.translate(p.x,p.y);ctx.scale(m.dock?.85:1,m.dock?.85:1);
+      if(m.n===10&&ms&&ms.badIx&&ms.badIx[ix]){ctx.rotate(.6);ctx.translate(20,10);}
+      icon(ctx,it.ic,ms);ctx.restore();
+      if(ix===0||m.n===10){const bx=p.x-58,by=p.y-70;badge(ctx,m.n,bx,by,hi?"#0e8f73":"#d8262e");}
+      if(ms){let good=false,bad=false;if(m.n===10){bad=ms.badIx&&ms.badIx[ix];good=!bad&&!!st.matchStarted;}else{bad=m.n===4&&ms.inner;good=!bad&&ms.pts>0;}
+        if(good||bad){const cx2=p.x+62,cy2=p.y-62;ctx.fillStyle=bad?"#e53935":"#16a34a";ctx.beginPath();ctx.arc(cx2,cy2,22,0,7);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=5;ctx.stroke();
+          ctx.lineWidth=6;ctx.beginPath();if(bad){ctx.moveTo(cx2-9,cy2-9);ctx.lineTo(cx2+9,cy2+9);ctx.moveTo(cx2+9,cy2-9);ctx.lineTo(cx2-9,cy2+9);}else{ctx.moveTo(cx2-10,cy2);ctx.lineTo(cx2-3,cy2+8);ctx.lineTo(cx2+11,cy2-8);}ctx.stroke();}}
+    });
+  }
+  if(opts.labels){ctx.fillStyle="rgba(255,255,255,.9)";ctx.font="600 30px Inter, sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.save();ctx.translate(85,TABLE_H/2-200);ctx.rotate(-Math.PI/2);ctx.fillText("HOME",0,0);ctx.restore();ctx.save();ctx.translate(TABLE_W-85,TABLE_H/2-200);ctx.rotate(Math.PI/2);ctx.fillText("HOME",0,0);ctx.restore();
+    ctx.fillStyle="rgba(255,255,255,.75)";ctx.font="600 22px Inter, sans-serif";ctx.fillText("FAR WALL · shared with the opposing table",TABLE_W/2,16);}
+  ctx.restore();
+}
+
+function setupStaticMap(id,hl){const c=document.getElementById(id);const ctx=c.getContext("2d");c.width=1181;c.height=Math.round(1181*TABLE_H/TABLE_W);ctx.clearRect(0,0,c.width,c.height);drawField(ctx,c.width,{highlight:hl,labels:true});}
+
+/* ======================= LEARN SECTIONS ======================= */
+function el(tag,attrs,html){const e=document.createElement(tag);if(attrs)for(const k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+// glossary
+(function(){
+  const cats=["All",...new Set(GLOSSARY.map(g=>g[0]))];let cur="All";
+  const chips=document.getElementById("glChips"),list=document.getElementById("glList"),q=document.getElementById("glSearch");
+  cats.forEach(c=>{const b=el("button",{type:"button",class:"chip","aria-pressed":c===cur?"true":"false"},c);b.onclick=()=>{cur=c;[...chips.children].forEach(x=>x.setAttribute("aria-pressed",x.textContent===c?"true":"false"));render();};chips.appendChild(b);});
+  function render(){const t=q.value.trim().toLowerCase();list.innerHTML="";GLOSSARY.filter(g=>(cur==="All"||g[0]===cur)&&(!t||(g[1]+" "+g[2]).toLowerCase().includes(t))).forEach(g=>{list.appendChild(el("div",{class:"term"},`<small>${g[0]}</small><b>${g[1]}</b><p>${g[2]}</p>`));});
+    if(!list.children.length) list.appendChild(el("p",{class:"lead"},"No term matches that search. Try a shorter word."));}
+  q.addEventListener("input",render);render();
+})();
+// missions list
+(function(){
+  const list=document.getElementById("misList");let active=null;
+  const dl={easy:["easy","Easy"],med:["med","Medium"],hard:["hard","Hard"]};
+  MISSIONS.forEach(m=>{const b=el("button",{type:"button",class:"mis"});
+    b.innerHTML=`<span class="no">${String(m.n).padStart(2,"0")}</span><span class="nm">${m.name} <span class="pill ${dl[m.d][0]}">${dl[m.d][1]}</span></span><span class="pts">${m.max} pts</span><span class="how">${m.how}</span><span class="tip"><b>Tip:</b> ${m.tip}</span>`;
+    b.onclick=()=>{active=m.n;[...list.children].forEach(x=>x.classList.remove("active"));b.classList.add("active");setupStaticMap("misMap",m.n);};
+    list.appendChild(b);});
+  const extra=el("div",{class:"note"},"<b>Plus:</b> equipment inspection in one launch area 20 · precision tokens up to 50 · Gracious Professionalism 2–4 per match (added to Core Values, not the robot score).");
+  list.appendChild(extra);
+})();
+// value table
+(function(){
+  const order=[10,3,11,8,2,12,1,9,5,6,7,13,14,15,4];const dl={easy:"Easy",med:"Medium",hard:"Hard"};
+  const why={10:"Free if you avoid them",3:"Next to left launch, two simple actions",11:"One downward action",8:"30 points for one pull",2:"Simple push, seeds help M14",12:"Next to right launch",1:"Central bottom, lift action",9:"Same tree as M08",5:"Wall mission, helps the other team's M07",6:"Needs a careful slow approach",7:"Bonus needs Coopertition",13:"Build and deliver your own model",14:"Depends on collected seeds",15:"Three tasks plus a dock bonus",4:"Randomised leaves; katydid can cost all points"};
+  const tb=document.querySelector("#valueTable tbody");
+  order.forEach(n=>{const m=MISSIONS[n-1];tb.appendChild(el("tr",null,`<td><b>M${String(n).padStart(2,"0")}</b> ${m.name}</td><td class="num">${m.max}</td><td><span class="pill ${m.d}">${dl[m.d]}</span></td><td>${why[n]}</td>`));});
+  tb.appendChild(el("tr",null,`<td><b>Inspection + tokens</b></td><td class="num">70</td><td><span class="pill easy">Easy</span></td><td>Compact robot, no interruptions outside home</td>`));
+})();
+// secrets
+(function(){const g=document.getElementById("secrets");SECRETS.forEach(s=>g.appendChild(el("div",{class:"secret"},`<h3>${s[0]}</h3><p style="color:var(--muted);font-size:.95rem">${s[1]}</p>`)));})();
+// calculator
+(function(){
+  const rows=document.getElementById("calcRows");
+  const C=[
+   {n:1,t:"Drone Survey",f:[["cb","Drone not touching the mat",20,"d"],["cb","Bonus: LiDAR map flipped, scan marker in area",10,"b","d"]]},
+   {n:2,t:"Exploding Seeds",f:[["num","Seeds not touching the stalk",10]]},
+   {n:3,t:"Flip the Rock",f:[["cb","Research flag down",20,"f"],["cb","Bonus: rock back in starting position",10,"b","f"]]},
+   {n:4,t:"Lucky Leaves",f:[["cb","One leaf completely removed",10,"l"],["cb","Bonus: second leaf removed, katydid in place",20,"b","l"],["zero","Katydid completely outside habitat (mission = 0)"]]},
+   {n:5,t:"Reaching Roots",f:[["radio","Root",[["None",0],["Partially extended",10],["Completely extended",20]]]]},
+   {n:6,t:"Leafcutter Frenzy",f:[["num","Leaf fragments in nest (ant touching nest)",10]]},
+   {n:7,t:"Humongous Fungus",f:[["cb","Mycelium completely extended",20,"m"],["cb","Bonus: connection with opposing root",10,"b","m"]]},
+   {n:8,t:"Tangled",f:[["cb","Vine touching the mat",30]]},
+   {n:9,t:"Research Platform",f:[["cb","Platform raised",10],["cb","Camera trap deployed",10],["cb","Seed not touching the tree",10]]},
+   {n:10,t:"Fragile Microhabitats",f:[["cb","Spider habitat in starting position",10],["cb","Snail habitat in starting position",10]]},
+   {n:11,t:"Window to the Past",f:[["cb","Root cover down, touching mat",20]]},
+   {n:12,t:"Forest Elder",f:[["cb","Cane completely raised, touching tree",20],["cb","Support tie around the post",10]]},
+   {n:13,t:"Keystone Species",f:[["cb","Keystone species on platform, young trees raised",30]]},
+   {n:14,t:"Seeds of Renewal",f:[["num","Seeds in the replantation station",5],["num","…of those, also touching the mat",5]]},
+   {n:15,t:"Biocentric Architecture",f:[["cb","Nesting canopy raised",10],["cb","Garden skylight completely in",10],["cb","Compost hatch opened, touching mat",10],["cb","Environmental bonus for its dock",10]]},
+   {n:0,t:"Inspection & precision tokens",f:[["cb","Fits in one launch area under 30.5 cm",20],["tok","Precision tokens left"]]}
+  ];
+  const TOK=[0,10,15,25,35,50,50];
+  C.forEach((c,ci)=>{const d=el("div",{class:"crow"});d.appendChild(el("h4",null,(c.n?"M"+String(c.n).padStart(2,"0")+" · ":"")+c.t));
+    c.f.forEach((f,fi)=>{const id=`c${ci}_${fi}`;let h="";
+      if(f[0]==="cb") h=`<label><input type="checkbox" id="${id}" data-v="${f[2]}"> ${f[1]} <b style="margin-left:auto">${f[2]}</b></label>`;
+      else if(f[0]==="num") h=`<label><input type="number" id="${id}" min="0" max="20" value="0" data-v="${f[2]}"> ${f[1]} <b style="margin-left:auto">×${f[2]}</b></label>`;
+      else if(f[0]==="zero") h=`<label><input type="checkbox" id="${id}" data-zero="1"> ${f[1]}</label>`;
+      else if(f[0]==="radio") h=f[2].map((o,oi)=>`<label><input type="radio" name="${id}" id="${id}_${oi}" value="${o[1]}" ${oi===0?"checked":""}> ${o[0]} <b style="margin-left:auto">${o[1]}</b></label>`).join("");
+      else if(f[0]==="tok") h=`<label>${f[1]} <select id="${id}" style="margin-left:auto">${[6,5,4,3,2,1,0].map(v=>`<option value="${v}">${v} → ${TOK[v]} pts</option>`).join("")}</select></label>`;
+      d.insertAdjacentHTML("beforeend",h);});
+    rows.appendChild(d);});
+  function calc(){let total=0,mis=0,bonus=0;
+    C.forEach((c,ci)=>{let sub=0,zero=false;
+      c.f.forEach((f,fi)=>{const id=`c${ci}_${fi}`;
+        if(f[0]==="cb"){const e=document.getElementById(id);if(f[3]==="b"){const base=c.f.findIndex(x=>x[3]===f[4]&&x[0]==="cb"&&x!==f);const be=document.getElementById(`c${ci}_${base}`);if(e.checked&&!be.checked){e.checked=false;}}if(e.checked)sub+=+e.dataset.v;}
+        else if(f[0]==="num"){const e=document.getElementById(id);sub+=Math.max(0,+e.value||0)*(+e.dataset.v);}
+        else if(f[0]==="zero"){if(document.getElementById(id).checked)zero=true;}
+        else if(f[0]==="radio"){const e=document.querySelector(`input[name="${id}"]:checked`);sub+=+e.value;}
+        else if(f[0]==="tok"){sub+=TOK[+document.getElementById(id).value];}
+      });
+      if(c.n===14){const a=+document.getElementById(`c${ci}_0`).value||0,b=document.getElementById(`c${ci}_1`);if(+b.value>a)b.value=a;sub=a*5+Math.min(+b.value||0,a)*5;}
+      if(zero)sub=0; if(c.n)mis+=sub;else bonus+=sub; total+=sub;});
+    document.getElementById("calcTotal").textContent=total;
+    document.getElementById("calcBreak").innerHTML=`Missions: <b>${mis}</b><br>Inspection + tokens: <b>${bonus}</b><br><span style="font-size:.8rem">Maximum possible: 530</span>`;}
+  rows.addEventListener("input",calc);rows.addEventListener("change",calc);
+  document.getElementById("calcReset").onclick=()=>{rows.querySelectorAll("input[type=checkbox]").forEach(e=>e.checked=false);rows.querySelectorAll("input[type=number]").forEach(e=>e.value=0);rows.querySelectorAll("input[type=radio]").forEach(e=>e.checked=e.id.endsWith("_0"));rows.querySelectorAll("select").forEach(e=>e.value="6");calc();};
+  rows.querySelectorAll("select").forEach(e=>e.value="6");calc();
+})();
+
+
+/* ======================= PROJECT IDEAS ======================= */
+const IDEAS=[
+ {t:"Mangrove guardians",h:"Coast & sea",sp:"Forest floor",p:"Mangroves shelter young fish, crabs and birds, but coastal building and litter put them under pressure.",i:"A low-cost monitoring kit and app so volunteers can log seedling growth and litter at planting sites.",pr:"Sensor buoy model + app screens",ex:"A mangrove park ranger or environmental agency"},
+ {t:"Coral heat alert",h:"Coast & sea",sp:"Animal monitoring",p:"Warm water stresses corals and can cause bleaching, which harms the whole reef food web.",i:"A floating temperature logger that sends alerts and a map where divers report bleached corals.",pr:"Arduino/micro:bit temperature logger + alert dashboard",ex:"A marine biologist or dive centre"},
+ {t:"Turtle-safe beach lights",h:"Coast & sea",sp:"Animal monitoring",p:"Bright beach lighting can confuse turtle hatchlings, leading them away from the sea.",i:"Smart amber lighting for beachfront buildings that dims during nesting season and when no one is near.",pr:"Model beachfront with programmable lights",ex:"A turtle rehabilitation centre"},
+ {t:"Plastic trap for wildlife",h:"Coast & sea",sp:"Forest floor",p:"Animals swallow or get tangled in plastic washed into water and onto beaches.",i:"A floating trap that catches plastic in channels without catching fish, and counts what it collects.",pr:"Working scale model tested in a tank",ex:"A beach clean-up organisation"},
+ {t:"Desert pollinator corridors",h:"Desert & city",sp:"Canopy layer",p:"Bees and butterflies need flowers close together, but cities leave big gaps without native plants.",i:"A map and planting plan that links gardens, schools and rooftops with native flowering plants.",pr:"Interactive map + school planting trial",ex:"A botanist or city landscaping team"},
+ {t:"Bird-safe glass",h:"Desert & city",sp:"Understory layer",p:"Birds fly into glass buildings because they see reflections of sky and trees.",i:"A pattern for windows that birds can see but people barely notice, tested on our school windows.",pr:"Pattern samples + observation log",ex:"A bird conservation group or architect"},
+ {t:"Dark-sky school",h:"Desert & city",sp:"Animal monitoring",p:"Light pollution disrupts night-active insects, birds and other wildlife.",i:"A lighting plan with shielded, timed and warm lights, plus a light-meter survey of the campus.",pr:"Light survey map + model light fixture",ex:"An astronomer or lighting engineer"},
+ {t:"Wildlife-friendly buildings",h:"Desert & city",sp:"Canopy layer",p:"New buildings remove nesting places and green space for birds, bats and insects.",i:"Nest bricks, green walls and shaded water points designed into school buildings, like Mission 15.",pr:"3D-printed nest brick + building model",ex:"An architect or ecologist"},
+ {t:"Bioacoustic listener",h:"Rainforest",sp:"Animal monitoring",p:"It is hard to know which animals live in dense forest, because most are hidden.",i:"A cheap recorder with AI that recognises bird and frog calls to measure biodiversity over time.",pr:"Teachable Machine audio model + recorder",ex:"A wildlife biologist"},
+ {t:"Seed-ball drone",h:"Rainforest",sp:"Emergent layer",p:"Cleared or burnt forest is slow and costly to replant by hand, especially in hard-to-reach places.",i:"A drone attachment that drops native seed balls in a planned pattern over cleared land.",pr:"Drop mechanism + seed-ball germination test",ex:"A reforestation organisation"},
+ {t:"Smart camera trap",h:"Rainforest",sp:"Understory layer",p:"Camera traps take thousands of photos that take scientists weeks to sort.",i:"A camera trap that uses AI to count species automatically and ignore empty pictures.",pr:"Raspberry Pi camera + image classifier",ex:"A zoo or wildlife researcher"},
+ {t:"Soil health sensor",h:"Rainforest",sp:"Forest floor",p:"Restored land fails when soil is too dry or poor, so young plants die.",i:"Low-cost soil moisture and nutrient sensors that tell restoration teams where to water or add compost.",pr:"Sensor probe + dashboard",ex:"A soil scientist or farmer"},
+ {t:"Invasive species spotter",h:"School & community",sp:"Animal monitoring",p:"Invasive plants and animals push out native species, often before anyone notices.",i:"A citizen-science app where people photograph plants and animals and AI flags possible invaders.",pr:"App prototype with AI image test",ex:"A municipality environment team"},
+ {t:"BIOGLOW VR explorer",h:"School & community",sp:"Canopy layer",p:"People protect what they understand, but most have never seen a rainforest or reef up close.",i:"A short VR experience that shows how one species loss affects a whole ecosystem, for younger students.",pr:"360° scene in CoSpaces, Blender or Unity",ex:"A science teacher or museum educator"}
+];
+(function(){
+  const chips=document.getElementById("ideaChips"),list=document.getElementById("ideaList");if(!chips)return;
+  const hs=["All",...new Set(IDEAS.map(i=>i.h))];let cur="All";
+  hs.forEach(h=>{const b=el("button",{type:"button",class:"chip","aria-pressed":h===cur?"true":"false"},h);b.onclick=()=>{cur=h;[...chips.children].forEach(x=>x.setAttribute("aria-pressed",x.textContent===h?"true":"false"));render();};chips.appendChild(b);});
+  function render(){list.innerHTML="";IDEAS.filter(i=>cur==="All"||i.h===cur).forEach(i=>{list.appendChild(el("article",{class:"idea"},
+    `<div class="idea-tags"><span class="pill">${i.h}</span><span class="pill spark">Spark: ${i.sp}</span></div><h3>${i.t}</h3><dl><dt>Problem</dt><dd>${i.p}</dd><dt>Idea</dt><dd>${i.i}</dd><dt>Prototype</dt><dd>${i.pr}</dd><dt>Ask</dt><dd>${i.ex}</dd></dl>`));});}
+  render();
+})();
+// days to event + fireflies
+(function(){const d=document.getElementById("daysLeft");if(d){const t=new Date(2027,0,15),n=new Date();const days=Math.ceil((t-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5);d.textContent=days>0?days:"Today";}
+  const f=document.getElementById("fireflies");if(f){const r=rng(5);for(let i=0;i<22;i++){const sp=document.createElement("span");sp.style.left=(r()*100)+"%";sp.style.top=(r()*100)+"%";sp.style.animationDelay=(-r()*6).toFixed(2)+"s";sp.style.animationDuration=(4+r()*5).toFixed(2)+"s";f.appendChild(sp);}}})();
+
+/* ======================= SIMULATOR ======================= */
+const ROBOT_W=160, ROBOT_L=200, TOOL_AHEAD=50, SENSOR_BACK=30, WHEEL_CIRC=176, DT=0.02, MATCH_T=150, HANDLING_T=4;
+const DOCK_OPTS=[13,14,15];
+["dockMine","dockCity","dockFarm"].forEach((id,i)=>{const s=document.getElementById(id);DOCK_OPTS.forEach(n=>s.appendChild(el("option",{value:n},"M"+n+" "+MISSIONS[n-1].name)));s.value=[15,13,14][i];});
+setupStaticMap("heroMap");setupStaticMap("misMap");
+
+// sim mission task definitions
+function simTasks(){return {
+ 1:[{k:"up",p:20,l:"Drone launched"},{k:"down",p:10,l:"Bonus: map flipped",req:0}],
+ 2:[{k:"push",d:40,p:10,l:"Seed 1"},{k:"push",d:80,p:10,l:"Seed 2"},{k:"push",d:120,p:10,l:"Seed 3"}],
+ 3:[{k:"up",p:20,l:"Flag down"},{k:"down",p:10,l:"Bonus: rock returned",req:0}],
+ 4:[{k:"upn",n:1,p:10,l:"First leaf removed"},{k:"upn",n:2,p:20,l:"Bonus: second leaf"}],
+ 5:[{k:"push",d:40,p:10,l:"Root partly extended"},{k:"push",d:100,p:10,l:"Root fully extended"}],
+ 6:[{k:"enter",n:1,p:10,l:"Fragment 1"},{k:"enter",n:2,p:10,l:"Fragment 2"},{k:"enter",n:3,p:10,l:"Fragment 3"}],
+ 7:[{k:"up",p:20,l:"Mycelium extended"},{k:"opp",p:10,l:"Bonus: connection",req:0}],
+ 8:[{k:"down",p:30,l:"Vine on the mat"}],
+ 9:[{k:"up",p:10,l:"Platform raised"},{k:"push",d:30,p:10,l:"Camera trap"},{k:"down",p:10,l:"Seed off tree",req:0}],
+ 11:[{k:"down",p:20,l:"Root cover down"}],
+ 12:[{k:"up",p:20,l:"Cane raised"},{k:"push",d:30,p:10,l:"Tie around post"}],
+ 13:[{k:"down",p:30,l:"Keystone delivered"}],
+ 14:[{k:"downn",n:1,p:10,l:"Seed 1"},{k:"downn",n:2,p:10,l:"Seed 2"},{k:"downn",n:3,p:10,l:"Seed 3"}],
+ 15:[{k:"up",p:10,l:"Canopy raised"},{k:"push",d:30,p:10,l:"Skylight in"},{k:"down",p:10,l:"Hatch opened",req:0},{k:"env",p:10,l:"Environmental bonus"}]
+};}
+const S={robot:{x:0,y:0,h:0,v:0,vlim:null,w:0,wlim:null,arm:0,armT:null,armRate:400},yawRef:0,time:0,tokens:6,running:false,gen:null,ms:{},trail:[],trails:[],launches:0,lastEndHome:true,matchOver:false,colorSeen:"white",speedPct:50,turnPct:40,matchStarted:false};
+function resetMissions(){S.ms={};const T=simTasks();MISSIONS.forEach(m=>{S.ms[m.n]={pts:0,done:{},bad:false,badIx:[false,false],inZone:false,minArm:999,maxArm:-1,push:0,ups:0,downs:0,enters:0,inner:false};S.ms[m.n].tasks=T[m.n]||[];});if(S.ms[10]){S.ms[10].pts=20;}}
+
+// geometry
+const rad=d=>d*Math.PI/180;
+function fwd(h){return {x:Math.sin(rad(h)),y:-Math.cos(rad(h))};}
+function corners(x,y,h){const f=fwd(h),r={x:-f.y,y:f.x};const hw=ROBOT_W/2,hl=ROBOT_L/2;return [[hl,hw],[hl,-hw],[-hl,-hw],[-hl,hw]].map(([a,b])=>({x:x+f.x*a+r.x*b,y:y+f.y*a+r.y*b}));}
+function toolPt(){const f=fwd(S.robot.h);return {x:S.robot.x+f.x*(ROBOT_L/2+TOOL_AHEAD),y:S.robot.y+f.y*(ROBOT_L/2+TOOL_AHEAD)};}
+function sensorPt(){const f=fwd(S.robot.h);return {x:S.robot.x+f.x*(ROBOT_L/2-SENSOR_BACK),y:S.robot.y+f.y*(ROBOT_L/2-SENSOR_BACK)};}
+function distSeg(p,a,b){const dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy;let t=l?((p.x-a.x)*dx+(p.y-a.y)*dy)/l:0;t=Math.max(0,Math.min(1,t));const qx=a.x+t*dx,qy=a.y+t*dy;return Math.hypot(p.x-qx,p.y-qy);}
+function distPoly(p,pts){let d=1e9;for(let i=1;i<pts.length;i++)d=Math.min(d,distSeg(p,pts[i-1],pts[i]));return d;}
+function inLaunch(p,side){const cx=side==="L"?MAT_X0:MAT_X1;return Math.hypot(p.x-cx,p.y-TABLE_H)<=LAUNCH_R+0.5&&(side==="L"?p.x>=MAT_X0-0.5:p.x<=MAT_X1+0.5);}
+function inHome(p){return p.x<MAT_X0||p.x>MAT_X1||inLaunch(p,"L")||inLaunch(p,"R");}
+function colorAt(p){
+  for(const l of LINES)if(distPoly(p,l)<=11)return "black";
+  if(p.x<MAT_X0||p.x>MAT_X1)return "black";
+  if(inLaunch(p,"L")||inLaunch(p,"R"))return "white";
+  for(const k in DOCKS){const d=DOCKS[k];if(Math.abs(p.x-d.x)<60&&Math.abs(p.y-d.y)<55)return "white";}
+  for(const r of RIVERS)if(distPoly(p,r)<=24)return "blue";
+  return "green";
+}
+function polyCircle(cs,c,r){ // robot rectangle overlaps circle?
+  // point in polygon or edge distance
+  let inside=false;for(let i=0,j=3;i<4;j=i++){const a=cs[i],b=cs[j];if(((a.y>c.y)!==(b.y>c.y))&&(c.x<(b.x-a.x)*(c.y-a.y)/(b.y-a.y)+a.x))inside=!inside;}
+  if(inside)return true;for(let i=0;i<4;i++){if(distSeg(c,cs[i],cs[(i+1)%4])<r)return true;}return false;
+}
+
+// physics tick
+function tick(){
+  const R=S.robot;S.time+=DT;
+  if(R.w){let dh=R.w*DT;if(R.wlim!=null){const m=Math.min(Math.abs(dh),R.wlim);dh=Math.sign(dh)*m;R.wlim-=m;}R.h+=dh;}
+  if(R.v){let ds=R.v*DT;if(R.vlim!=null){const m=Math.min(Math.abs(ds),R.vlim);ds=Math.sign(ds)*m;R.vlim-=m;}tryMove(ds);}
+  if(R.armT!=null){const d=R.armT-R.arm,st=R.armRate*DT;if(Math.abs(d)<=st){R.arm=R.armT;R.armT=null;}else R.arm+=Math.sign(d)*st;}
+  checkMissions();
+  if(S.trail.length===0||Math.hypot(S.trail[S.trail.length-1].x-R.x,S.trail[S.trail.length-1].y-R.y)>12)S.trail.push({x:R.x,y:R.y});
+}
+function tryMove(ds){
+  const R=S.robot,f=fwd(R.h),nx=R.x+f.x*ds,ny=R.y+f.y*ds;const cs=corners(nx,ny,R.h);
+  let hit=null;for(const c of cs){if(c.x<0)hit="L";else if(c.x>TABLE_W)hit="R";else if(c.y<0)hit="T";else if(c.y>TABLE_H)hit="B";if(hit)break;}
+  if(!hit){R.x=nx;R.y=ny;if(ds>0)pushProgress(ds);return;}
+  // wall squaring: rotate toward perpendicular heading if close
+  const target={T:ds>0?0:180,B:ds>0?180:0,L:ds>0?-90:90,R:ds>0?90:-90}[hit];
+  let diff=((target-R.h)%360+540)%360-180;if(Math.abs(diff)<25&&Math.abs(diff)>0.05){const st=Math.sign(diff)*Math.min(Math.abs(diff),1.2);R.h+=st;if(corners(R.x,R.y,R.h).some(c=>c.x<0||c.x>TABLE_W||c.y<0||c.y>TABLE_H))R.h-=st;}
+}
+function pushProgress(ds){if(S.speedPct>35)return;const tp=toolPt();for(const m of MISSIONS){const ms=S.ms[m.n];if(!ms)continue;const p=missionPos(m);if(Math.hypot(tp.x-p.x,tp.y-p.y)<=ZONE_R)ms.push+=ds;}}
+function award(m,ms,i,msg){const t=ms.tasks[i];if(ms.done[i])return;ms.done[i]=true;ms.pts+=t.p;flash(`M${String(m.n).padStart(2,"0")} ${m.name}: ${t.l} +${t.p}`,"good");}
+function checkMissions(){
+  const R=S.robot,tp=toolPt(),cs=corners(R.x,R.y,R.h);
+  for(const m of MISSIONS){const ms=S.ms[m.n];if(!ms)continue;
+    if(m.n===10){[m.pos,m.pos2].forEach((p,ix)=>{if(!ms.badIx[ix]&&polyCircle(cs,p,55)){ms.badIx[ix]=true;ms.bad=true;ms.pts-=10;flash(`M10 ${ix?"Snail":"Spider"} habitat disturbed: −10`,"bad");}});continue;}
+    const p=missionPos(m);const inZ=Math.hypot(tp.x-p.x,tp.y-p.y)<=ZONE_R;
+    if(m.n===4&&!ms.inner&&polyCircle(cs,p,KATYDID_R)){ms.inner=true;ms.bad=true;flash("M04 katydid knocked out of the habitat: mission scores 0","bad");}
+    if(inZ&&!ms.inZone){ms.inZone=true;ms.minArm=R.arm;ms.maxArm=R.arm;ms.push=0;ms.upArmed=R.arm<30;ms.downArmed=R.arm>60;ms.enterCounted=false;}
+    if(!inZ&&ms.inZone){ms.inZone=false;}
+    if(!inZ)continue;
+    ms.minArm=Math.min(ms.minArm,R.arm);ms.maxArm=Math.max(ms.maxArm,R.arm);
+    if(R.arm<30)ms.upArmed=true; if(R.arm>60)ms.downArmed=true;
+    let upEvt=false,downEvt=false;
+    if(R.arm>=70&&ms.upArmed){ms.upArmed=false;upEvt=true;ms.ups++;}
+    if(R.arm<=10&&ms.downArmed){ms.downArmed=false;downEvt=true;ms.downs++;}
+    if(!ms.enterCounted&&R.arm<=20){ms.enterCounted=true;ms.enters++;}
+    ms.tasks.forEach((t,i)=>{if(ms.done[i])return;if(t.req!=null&&!ms.done[t.req])return;
+      if(t.k==="up"&&upEvt)award(m,ms,i);
+      else if(t.k==="down"&&downEvt)award(m,ms,i);
+      else if(t.k==="push"&&ms.push>=t.d)award(m,ms,i);
+      else if(t.k==="upn"&&ms.ups>=t.n)award(m,ms,i);
+      else if(t.k==="downn"&&ms.downs>=t.n)award(m,ms,i);
+      else if(t.k==="enter"&&ms.enters>=t.n)award(m,ms,i);
+      else if(t.k==="opp"&&document.getElementById("oppTeam").checked)award(m,ms,i);
+      else if(t.k==="env"){const da=dockAssignments();const dock=Object.keys(da).find(k=>da[k]===15);const need={mine:0,city:1,farm:2}[dock];if(ms.done[need])award(m,ms,i);}
+    });
+  }
+}
+function missionScore(n){const ms=S.ms[n];if(!ms)return 0;if(n===4&&ms.inner)return 0;return Math.max(0,ms.pts);}
+const TOKV=[0,10,15,25,35,50,50];
+function totalScore(){let t=0;MISSIONS.forEach(m=>t+=missionScore(m.n));t+=TOKV[S.tokens];if(document.getElementById("inspect").checked)t+=20;return t;}
+
+/* ---------- interpreter ---------- */
+function noise(sd){return document.getElementById("wobble").checked?(Math.random()*2-1)*sd:0;}
+const mmPerSec=()=>S.speedPct/100*520, degPerSec=()=>S.turnPct/100*260;
+function* drive(mm,dir){const R=S.robot;R.vlim=Math.abs(mm)*(1+noise(0.03));R.v=dir*mmPerSec();R.w=noise(1.2);R.wlim=null;while(R.vlim>0.01){yield;}R.v=0;R.vlim=null;R.w=0;}
+function* driveTime(sec,dir){const R=S.robot;R.vlim=null;R.v=dir*mmPerSec();R.w=noise(1.2);let t=0;while(t<sec){t+=DT;yield;}R.v=0;R.w=0;}
+function* turn(deg){const R=S.robot;R.v=0;R.wlim=Math.abs(deg)+noise(2.5);if(R.wlim<0)R.wlim=0;R.w=Math.sign(deg)*degPerSec();while(R.wlim>0.01){yield;}R.w=0;R.wlim=null;}
+function* armMove(deg){const R=S.robot;R.armT=Math.max(0,Math.min(180,R.arm+deg));let t=0;const need=Math.abs(deg)/R.armRate;while((R.armT!=null)||t<Math.min(need,0)){t+=DT;yield;}}
+function* waitSec(s){let t=0;while(t<s){t+=DT;yield;}}
+function yawNow(){return ((S.robot.h-S.yawRef)%360+540)%360-180;}
+function chain(b){const out=[];while(b){out.push(b);b=b.next&&b.next.block;}return out;}
+function sub(b,name){return b.inputs&&b.inputs[name]&&b.inputs[name].block?chain(b.inputs[name].block):[];}
+function* runList(list){for(const b of list){yield* exec(b);}}
+function* exec(b){
+  const F=b.fields||{};const R=S.robot;
+  switch(b.type){
+    case "spike_move_for":{const dir=F.DIR==="B"?-1:1,a=+F.AMT||0;
+      if(F.UNIT==="s"){yield* driveTime(a,dir);}else{const mm=F.UNIT==="cm"?a*10:F.UNIT==="rot"?a*WHEEL_CIRC:a/360*WHEEL_CIRC;yield* drive(mm,dir);}break;}
+    case "spike_start_moving":{R.vlim=null;R.v=(F.DIR==="B"?-1:1)*mmPerSec();R.w=noise(1.2);break;}
+    case "spike_stop_moving":{R.v=0;R.w=0;R.vlim=null;break;}
+    case "spike_set_speed":{S.speedPct=Math.max(5,Math.min(100,+F.PCT||50));break;}
+    case "spike_turn_for":{yield* turn((F.DIR==="L"?-1:1)*(+F.DEG||0));break;}
+    case "spike_turn_to":{let d=((+F.HEAD||0)-yawNow()+540)%360-180;yield* turn(d);break;}
+    case "spike_reset_yaw":{S.yawRef=R.h;break;}
+    case "spike_motor_run":{const d=(F.DIR==="CCW"?-1:1)*(+F.DEG||0);if(F.PORT==="C")yield* armMove(d);else yield* waitSec(Math.abs(d)/R.armRate);break;}
+    case "spike_motor_speed":{R.armRate=Math.max(5,Math.min(100,+F.PCT||75))*8;break;}
+    case "spike_wait":{yield* waitSec(+F.SEC||0);break;}
+    case "spike_repeat":{const n=Math.max(0,Math.floor(+F.TIMES||0));for(let i=0;i<n;i++)yield* runList(sub(b,"DO"));break;}
+    case "spike_wait_color":{while(colorAt(sensorPt())!==F.COLOR){yield;}break;}
+    case "spike_move_until_color":{R.vlim=null;R.v=(F.DIR==="B"?-1:1)*mmPerSec();R.w=noise(1.2);while(colorAt(sensorPt())!==F.COLOR){yield;}R.v=0;R.w=0;break;}
+    case "spike_if_color":{if(colorAt(sensorPt())===F.COLOR)yield* runList(sub(b,"THEN"));else yield* runList(sub(b,"ELSE"));break;}
+    case "spike_stop_program":{throw {stop:true};}
+  }
+}
+
+/* ---------- Blockly ---------- */
+const COL={ev:"#FFBF00",mv:"#FF4CCD",mt:"#0090F5",se:"#2CB4E9",ct:"#FFAB19",my:"#F26C4F"};
+const DIRS=[["forward","F"],["back","B"]];const COLORS=[["black","black"],["white","white"],["green","green"],["blue","blue"]];
+let blocklyOK=typeof Blockly!=="undefined";
+let ws=null;
+if(blocklyOK){
+  Blockly.Blocks["spike_start"]={init(){this.jsonInit({message0:"when program starts",nextStatement:null,colour:COL.ev,tooltip:"Your program starts here. Put blocks underneath."});this.hat="cap";}};
+  Blockly.defineBlocksWithJsonArray([
+   {type:"spike_move_for",message0:"move %1 for %2 %3",args0:[{type:"field_dropdown",name:"DIR",options:DIRS},{type:"field_number",name:"AMT",value:10,min:0,precision:0.1},{type:"field_dropdown",name:"UNIT",options:[["cm","cm"],["rotations","rot"],["degrees","deg"],["seconds","s"]]}],previousStatement:null,nextStatement:null,colour:COL.mv,tooltip:"Drive straight. 1 rotation = 17.6 cm with SPIKE wheels."},
+   {type:"spike_start_moving",message0:"start moving %1",args0:[{type:"field_dropdown",name:"DIR",options:DIRS}],previousStatement:null,nextStatement:null,colour:COL.mv},
+   {type:"spike_stop_moving",message0:"stop moving",previousStatement:null,nextStatement:null,colour:COL.mv},
+   {type:"spike_set_speed",message0:"set movement speed to %1 %%",args0:[{type:"field_number",name:"PCT",value:50,min:5,max:100}],previousStatement:null,nextStatement:null,colour:COL.mv},
+   {type:"spike_turn_for",message0:"turn %1 for %2 degrees",args0:[{type:"field_dropdown",name:"DIR",options:[["right ↻","R"],["left ↺","L"]]},{type:"field_number",name:"DEG",value:90,min:0,max:720}],previousStatement:null,nextStatement:null,colour:COL.my,tooltip:"My Block: gyro turn on the spot."},
+   {type:"spike_turn_to",message0:"turn to yaw %1 °",args0:[{type:"field_number",name:"HEAD",value:0,min:-180,max:180}],previousStatement:null,nextStatement:null,colour:COL.my,tooltip:"My Block: turn until the gyro yaw equals this value. 0 = the direction you launched in. Right is positive."},
+   {type:"spike_reset_yaw",message0:"set yaw angle to 0",previousStatement:null,nextStatement:null,colour:COL.se},
+   {type:"spike_motor_run",message0:"%1 run %2 for %3 degrees",args0:[{type:"field_dropdown",name:"PORT",options:[["C","C"],["D","D"]]},{type:"field_dropdown",name:"DIR",options:[["↻ (up)","CW"],["↺ (down)","CCW"]]},{type:"field_number",name:"DEG",value:90,min:0,max:720}],previousStatement:null,nextStatement:null,colour:COL.mt,tooltip:"Attachment motor. In the simulator, motor C clockwise lifts the arm (0–180°)."},
+   {type:"spike_motor_speed",message0:"%1 set speed to %2 %%",args0:[{type:"field_dropdown",name:"PORT",options:[["C","C"],["D","D"]]},{type:"field_number",name:"PCT",value:75,min:5,max:100}],previousStatement:null,nextStatement:null,colour:COL.mt},
+   {type:"spike_wait_color",message0:"wait until %1 is color %2",args0:[{type:"field_dropdown",name:"PORT",options:[["E","E"]]},{type:"field_dropdown",name:"COLOR",options:COLORS}],previousStatement:null,nextStatement:null,colour:COL.se},
+   {type:"spike_move_until_color",message0:"move %1 until color is %2",args0:[{type:"field_dropdown",name:"DIR",options:DIRS},{type:"field_dropdown",name:"COLOR",options:COLORS}],previousStatement:null,nextStatement:null,colour:COL.my,tooltip:"My Block: start moving, wait until the color sensor sees the color, stop."},
+   {type:"spike_if_color",message0:"if %1 is color %2 then %3 %4 else %5 %6",args0:[{type:"field_dropdown",name:"PORT",options:[["E","E"]]},{type:"field_dropdown",name:"COLOR",options:COLORS},{type:"input_dummy"},{type:"input_statement",name:"THEN"},{type:"input_dummy"},{type:"input_statement",name:"ELSE"}],previousStatement:null,nextStatement:null,colour:COL.ct},
+   {type:"spike_wait",message0:"wait %1 seconds",args0:[{type:"field_number",name:"SEC",value:1,min:0,precision:0.1}],previousStatement:null,nextStatement:null,colour:COL.ct},
+   {type:"spike_repeat",message0:"repeat %1 %2 %3",args0:[{type:"field_number",name:"TIMES",value:2,min:0,precision:1},{type:"input_dummy"},{type:"input_statement",name:"DO"}],previousStatement:null,nextStatement:null,colour:COL.ct},
+   {type:"spike_stop_program",message0:"stop program",previousStatement:null,colour:COL.ct}
+  ]);
+  const toolbox={kind:"categoryToolbox",contents:[
+    {kind:"category",name:"Events",colour:COL.ev,contents:[{kind:"block",type:"spike_start"}]},
+    {kind:"category",name:"Movement",colour:COL.mv,contents:["spike_move_for","spike_start_moving","spike_stop_moving","spike_set_speed"].map(t=>({kind:"block",type:t}))},
+    {kind:"category",name:"Motors",colour:COL.mt,contents:["spike_motor_run","spike_motor_speed"].map(t=>({kind:"block",type:t}))},
+    {kind:"category",name:"Sensors",colour:COL.se,contents:["spike_wait_color","spike_reset_yaw"].map(t=>({kind:"block",type:t}))},
+    {kind:"category",name:"Control",colour:COL.ct,contents:["spike_wait","spike_repeat","spike_if_color","spike_stop_program"].map(t=>({kind:"block",type:t}))},
+    {kind:"category",name:"My Blocks",colour:COL.my,contents:["spike_turn_for","spike_turn_to","spike_move_until_color"].map(t=>({kind:"block",type:t}))}
+  ]};
+  const theme=Blockly.Theme.defineTheme("bioglow",{base:Blockly.Themes.Classic,componentStyles:{workspaceBackgroundColour:"#f6f8fb",toolboxBackgroundColour:"#ffffff",toolboxForegroundColour:"#1d2a24",flyoutBackgroundColour:"#eaeff4",flyoutOpacity:1,scrollbarColour:"#c3ccd6",insertionMarkerColour:"#000000",insertionMarkerOpacity:.25},fontStyle:{family:"Inter, sans-serif",weight:"600",size:12}});
+  window.__initWS=function(){if(ws)return;ws=Blockly.inject("blocklyDiv",{toolbox,theme,renderer:"zelos",trashcan:false,sounds:false,media:"",zoom:{controls:false,wheel:true,startScale:.72,maxScale:1.6,minScale:.4},move:{scrollbars:true,drag:true,wheel:false},grid:{spacing:24,length:2,colour:"#e1e7ee",snap:false}});
+  ws.addChangeListener(e=>{if(e.isUiEvent||loading)return;clearTimeout(window.__sv);window.__sv=setTimeout(()=>{saveCurrent();updatePython();},250);});};
+}else{
+  document.getElementById("blocklyDiv").innerHTML='<p style="padding:20px">The block editor could not load. Check your internet connection and reload the page.</p>';
+}
+
+/* ---------- programs storage ---------- */
+const KEY="bioglow-sim-v1";
+function blk(type,fields,next){const b={type};if(fields)b.fields=fields;if(next)b.next={block:next};return b;}
+function seq(arr){let n=null;for(let i=arr.length-1;i>=0;i--){const b=Object.assign({},arr[i]);if(n)b.next={block:n};n=b;}return n;}
+function sampleRun1(){return {blocks:{languageVersion:0,blocks:[Object.assign(seq([blk("spike_start"),blk("spike_reset_yaw"),blk("spike_set_speed",{PCT:50}),blk("spike_move_for",{DIR:"F",AMT:39,UNIT:"cm"}),blk("spike_motor_run",{PORT:"C",DIR:"CW",DEG:90}),blk("spike_motor_run",{PORT:"C",DIR:"CCW",DEG:90}),blk("spike_move_for",{DIR:"B",AMT:39,UNIT:"cm"})]),{x:30,y:30})]}};}
+function sampleRun2(){return {blocks:{languageVersion:0,blocks:[Object.assign(seq([blk("spike_start"),blk("spike_reset_yaw"),blk("spike_set_speed",{PCT:60}),blk("spike_move_for",{DIR:"F",AMT:47.5,UNIT:"cm"}),blk("spike_motor_run",{PORT:"C",DIR:"CW",DEG:90}),blk("spike_set_speed",{PCT:20}),blk("spike_move_for",{DIR:"F",AMT:4,UNIT:"cm"}),blk("spike_set_speed",{PCT:60}),blk("spike_move_for",{DIR:"B",AMT:51.5,UNIT:"cm"}),blk("spike_motor_run",{PORT:"C",DIR:"CCW",DEG:90})]),{x:30,y:30})]}};}
+function sampleEmpty(){return {blocks:{languageVersion:0,blocks:[{type:"spike_start",x:30,y:30}]}};}
+let STORE={cur:0,runs:[
+  {name:"Run 1 · Left · M03 Flip the Rock (example)",ws:sampleRun1(),pose:{side:"L",x:4,y:3,h:0,arm:0}},
+  {name:"Run 2 · Right · M12 Forest Elder (example)",ws:sampleRun2(),pose:{side:"R",x:4,y:3,h:0,arm:0}},
+  {name:"Run 3",ws:sampleEmpty(),pose:{side:"L",x:8,y:3,h:0,arm:0}},
+  {name:"Run 4",ws:sampleEmpty(),pose:{side:"R",x:8,y:3,h:0,arm:0}},
+  {name:"Run 5",ws:sampleEmpty(),pose:{side:"L",x:8,y:3,h:0,arm:0}},
+  {name:"Run 6",ws:sampleEmpty(),pose:{side:"R",x:8,y:3,h:0,arm:0}}]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.runs)&&s.runs.length)STORE=s;}catch(e){}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(STORE));}catch(e){}}
+const runSel=document.getElementById("runSel");
+function fillRunSel(){runSel.innerHTML="";STORE.runs.forEach((r,i)=>runSel.appendChild(el("option",{value:i},r.name)));runSel.value=STORE.cur;}
+function saveCurrent(){if(!ws)return;STORE.runs[STORE.cur].ws=Blockly.serialization.workspaces.save(ws);STORE.runs[STORE.cur].pose=readPose();persist();}
+let loading=false;
+function loadRun(i){STORE.cur=i;const r=STORE.runs[i];loading=true;if(ws){ws.clear();try{Blockly.serialization.workspaces.load(r.ws,ws);}catch(e){Blockly.serialization.workspaces.load(sampleEmpty(),ws);}}
+  writePose(r.pose||{side:"L",x:8,y:3,h:0,arm:0});loading=false;persist();updatePython();if(!S.running)placeAtStart();}
+fillRunSel();
+runSel.addEventListener("change",()=>{if(S.running)return;saveCurrent();loadRun(+runSel.value);});
+document.getElementById("btnRename").onclick=()=>{const box=document.getElementById("ioBox");const nm=box.value.trim();
+  if(!nm||nm.length>60){flash("Type the new name in the box under 'Share or back up', then press Rename.","bad");box.focus();return;}
+  STORE.runs[STORE.cur].name=nm;box.value="";fillRunSel();persist();flash("Program renamed.","good");};
+
+/* ---------- pose ---------- */
+function readPose(){return {side:document.getElementById("side").value,x:+document.getElementById("posX").value||0,y:+document.getElementById("posY").value||0,h:+document.getElementById("posH").value||0,arm:+document.getElementById("armStart").value||0};}
+function writePose(p){document.getElementById("side").value=p.side;document.getElementById("posX").value=p.x;document.getElementById("posY").value=p.y;document.getElementById("posH").value=String(p.h);document.getElementById("armStart").value=String(p.arm||0);}
+function poseToXY(p){ // robot is placed with its own side and back at the given distances (for heading 0); for angled poses we use the bounding box
+  const cs=corners(0,0,p.h);const minx=Math.min(...cs.map(c=>c.x)),maxx=Math.max(...cs.map(c=>c.x)),maxy=Math.max(...cs.map(c=>c.y));
+  const y=TABLE_H-p.y*10-maxy;const x=p.side==="L"?MAT_X0+p.x*10-minx:MAT_X1-p.x*10-maxx;return {x,y};}
+function xyToPose(x,y,side,h){const cs=corners(0,0,h);const minx=Math.min(...cs.map(c=>c.x)),maxx=Math.max(...cs.map(c=>c.x)),maxy=Math.max(...cs.map(c=>c.y));
+  const py=(TABLE_H-y-maxy)/10;const px=side==="L"?(x+minx-MAT_X0)/10:(MAT_X1-(x+maxx))/10;return {x:Math.round(px*2)/2,y:Math.round(py*2)/2};}
+function placeAtStart(){const p=readPose();const xy=poseToXY(p);Object.assign(S.robot,{x:xy.x,y:xy.y,h:p.h,v:0,w:0,vlim:null,wlim:null,arm:p.arm,armT:null});S.trail=[];draw();}
+function poseValid(){const p=readPose();const cs=corners(S.robot.x,S.robot.y,S.robot.h);const ok=cs.every(c=>inLaunch(c,p.side));return ok;}
+["side","posX","posY","posH","armStart"].forEach(id=>document.getElementById(id).addEventListener("change",()=>{if(S.running)return;placeAtStart();saveCurrent();}));
+["dockMine","dockCity","dockFarm"].forEach(id=>document.getElementById(id).addEventListener("change",e=>{
+  const ids=["dockMine","dockCity","dockFarm"];const v=e.target.value;ids.forEach(o=>{if(o!==id&&document.getElementById(o).value===v){const used=ids.filter(x=>x!==o).map(x=>document.getElementById(x).value);document.getElementById(o).value=String(DOCK_OPTS.find(n=>!used.includes(String(n))));}});
+  draw();setupStaticMap("heroMap");setupStaticMap("misMap");}));
+
+/* ---------- match flow ---------- */
+const msgEl=document.getElementById("simMsg");
+function flash(t,cls){msgEl.textContent=t;msgEl.className=cls||"";}
+function newMatch(){S.time=0;S.tokens=6;S.trails=[];S.trail=[];S.launches=0;S.lastEndHome=true;S.matchOver=false;S.matchStarted=false;resetMissions();placeAtStart();renderScores();flash("New match. 2:30 on the clock, 6 precision tokens.","");}
+function launch(){
+  if(!ws){flash("The block editor didn't load, so there is no program to run.","bad");return;}
+  if(S.matchOver){flash("The match is over. Press New match to play again.","bad");return;}
+  saveCurrent();
+  // relaunch rules
+  if(S.trail.length>1){S.trails.push(S.trail);S.trail=[];}
+  if(S.matchStarted){
+    if(!S.lastEndHome){S.tokens=Math.max(0,S.tokens-1);flash("The robot was outside home, so moving it back is an interruption: −1 precision token.","bad");}
+    S.time+=HANDLING_T;placeAtStart();
+  }
+  if(!poseValid()){flash("The robot must start completely inside the chosen launch area. Change the start distances or drag the robot.","bad");return;}
+  const json=Blockly.serialization.workspaces.save(ws);const tops=(json.blocks&&json.blocks.blocks)||[];const start=tops.find(b=>b.type==="spike_start");
+  if(!start){flash("Add a 'when program starts' block from Events and attach your blocks under it.","bad");return;}
+  S.matchStarted=true;S.yawRef=S.robot.h;S.speedPct=50;S.turnPct=40;S.robot.armRate=600;
+  S.trail=[{x:S.robot.x,y:S.robot.y}];
+  S.gen=runList(chain(start.next&&start.next.block));S.running=true;S.launches++;
+  setRunning(true);if(!msgEl.className||msgEl.className==="good")flash(`Launch ${S.launches}: running "${STORE.runs[STORE.cur].name}"…`,"");
+}
+function stopRun(interrupt){
+  if(!S.running)return;S.running=false;S.gen=null;Object.assign(S.robot,{v:0,w:0,vlim:null,wlim:null,armT:null});
+  const home=inHome({x:S.robot.x,y:S.robot.y});S.lastEndHome=home;setRunning(false);
+  if(S.time>=MATCH_T){S.matchOver=true;flash(`Time! Final score ${totalScore()}. Press New match to try again.`,"good");}
+  else if(interrupt){flash(home?"Stopped in home: no penalty. Pick the next program and launch.":"Stopped outside home. Relaunching will cost a precision token (or leave it there if this was your last run).",home?"":"bad");}
+  else flash(home?`Run finished back in home at ${fmt(S.time)}. Pick the next program and press Launch.`:`Run finished outside home at ${fmt(S.time)}. Relaunching costs a precision token.`,home?"good":"bad");
+  renderScores();draw();
+}
+function setRunning(r){document.getElementById("btnLaunch").disabled=r;document.getElementById("btnStop").disabled=!r;document.getElementById("btnPlace").disabled=r;runSel.disabled=r;}
+document.getElementById("btnLaunch").onclick=launch;
+document.getElementById("btnStop").onclick=()=>stopRun(true);
+document.getElementById("btnPlace").onclick=()=>{if(S.matchStarted&&!S.lastEndHome){S.tokens=Math.max(0,S.tokens-1);S.lastEndHome=true;flash("Picked up outside home: −1 precision token.","bad");}placeAtStart();renderScores();};
+document.getElementById("btnReset").onclick=newMatch;
+document.getElementById("inspect").onchange=renderScores;document.getElementById("zones").onchange=draw;document.getElementById("oppTeam").onchange=renderScores;
+
+function fmt(t){t=Math.max(0,Math.min(MATCH_T,t));const m=Math.floor(t/60),s=Math.floor(t%60);return m+":"+String(s).padStart(2,"0");}
+let lastScoreKey="";
+function renderScores(){
+  document.getElementById("hClock").textContent=fmt(S.time);document.getElementById("hScore").textContent=totalScore();document.getElementById("hTokens").textContent=S.tokens;
+  const p=S.robot;document.getElementById("hPose").textContent=`${(p.x/10).toFixed(0)},${(p.y/10).toFixed(0)} cm · ${Math.round(yawNow())}° · arm ${Math.round(p.arm)}° · ${colorAt(sensorPt())}`;
+  const key=MISSIONS.map(m=>missionScore(m.n)).join(",")+S.tokens+document.getElementById("inspect").checked;if(key===lastScoreKey)return;lastScoreKey=key;
+  const L=document.getElementById("scoreList");L.innerHTML="";
+  MISSIONS.forEach(m=>{const v=missionScore(m.n);L.appendChild(el("div",{class:"sc"+(v>0?" done":"")},`<span>M${String(m.n).padStart(2,"0")} ${m.name}</span><b>${v}/${m.max}</b>`));});
+  L.appendChild(el("div",{class:"sc done"},`<span>Precision tokens (${S.tokens})</span><b>${TOKV[S.tokens]}/50</b>`));
+  L.appendChild(el("div",{class:"sc"+(document.getElementById("inspect").checked?" done":"")},`<span>Inspection</span><b>${document.getElementById("inspect").checked?20:0}/20</b>`));
+}
+
+/* ---------- drawing ---------- */
+const cv=document.getElementById("field"),cx=cv.getContext("2d");
+function sizeCanvas(){const w=cv.parentElement.clientWidth||800,dpr=window.devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(w*TABLE_H/TABLE_W*dpr);cv.style.height=(w*TABLE_H/TABLE_W)+"px";draw();}
+function draw(){
+  if(!cv.width)return;cx.clearRect(0,0,cv.width,cv.height);drawField(cx,cv.width,{state:S,labels:true,zones:document.getElementById("zones").checked});
+  const s=cv.width/TABLE_W;cx.save();cx.scale(s,s);
+  // trails
+  const cols=["rgba(255,214,0,.85)","rgba(0,200,255,.85)","rgba(255,120,220,.85)","rgba(255,255,255,.85)"];
+  [...S.trails,S.trail].forEach((t,i)=>{if(t.length<2)return;cx.strokeStyle=cols[i%cols.length];cx.lineWidth=7;cx.setLineDash([16,12]);cx.beginPath();cx.moveTo(t[0].x,t[0].y);t.forEach(p=>cx.lineTo(p.x,p.y));cx.stroke();cx.setLineDash([]);});
+  // robot
+  const R=S.robot,cs=corners(R.x,R.y,R.h);
+  cx.fillStyle="rgba(0,0,0,.35)";cx.beginPath();cs.forEach((c,i)=>i?cx.lineTo(c.x+8,c.y+8):cx.moveTo(c.x+8,c.y+8));cx.closePath();cx.fill();
+  cx.fillStyle="#f4f4f4";cx.strokeStyle="#222";cx.lineWidth=6;cx.beginPath();cs.forEach((c,i)=>i?cx.lineTo(c.x,c.y):cx.moveTo(c.x,c.y));cx.closePath();cx.fill();cx.stroke();
+  cx.save();cx.translate(R.x,R.y);cx.rotate(rad(R.h));
+  cx.fillStyle="#ffd500";cx.fillRect(-55,-60,110,110); // hub
+  cx.fillStyle="#222";cx.fillRect(-ROBOT_W/2-10,-35,20,70);cx.fillRect(ROBOT_W/2-10,-35,20,70); // wheels
+  cx.fillStyle="#0090F5";cx.beginPath();cx.moveTo(0,-ROBOT_L/2-6);cx.lineTo(-22,-ROBOT_L/2+30);cx.lineTo(22,-ROBOT_L/2+30);cx.closePath();cx.fill();
+  // arm indicator: bar ahead, length grows with angle
+  const al=20+R.arm/180*60;cx.strokeStyle="#0090F5";cx.lineWidth=12;cx.beginPath();cx.moveTo(-50,-ROBOT_L/2);cx.lineTo(-50,-ROBOT_L/2-al);cx.moveTo(50,-ROBOT_L/2);cx.lineTo(50,-ROBOT_L/2-al);cx.stroke();
+  cx.restore();
+  // sensor & tool point
+  const sp=sensorPt(),tp=toolPt();cx.fillStyle="#ff3b3b";cx.beginPath();cx.arc(sp.x,sp.y,10,0,7);cx.fill();
+  cx.strokeStyle="#fff";cx.lineWidth=4;cx.beginPath();cx.arc(tp.x,tp.y,14,0,7);cx.stroke();cx.beginPath();cx.moveTo(tp.x-20,tp.y);cx.lineTo(tp.x+20,tp.y);cx.moveTo(tp.x,tp.y-20);cx.lineTo(tp.x,tp.y+20);cx.stroke();
+  cx.restore();
+}
+
+/* ---------- drag to place ---------- */
+let drag=null;
+function evPt(e){const r=cv.getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*TABLE_W,y:(e.clientY-r.top)/r.height*TABLE_H};}
+cv.addEventListener("pointerdown",e=>{if(S.running)return;const p=evPt(e);if(polyCircle(corners(S.robot.x,S.robot.y,S.robot.h),p,1)){drag={dx:S.robot.x-p.x,dy:S.robot.y-p.y};cv.setPointerCapture(e.pointerId);cv.style.cursor="grabbing";}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const p=evPt(e);S.robot.x=p.x+drag.dx;S.robot.y=p.y+drag.dy;draw();renderScores();});
+cv.addEventListener("pointerup",()=>{if(!drag)return;drag=null;cv.style.cursor="grab";
+  const side=S.robot.x<TABLE_W/2?"L":"R";document.getElementById("side").value=side;const q=xyToPose(S.robot.x,S.robot.y,side,S.robot.h);
+  document.getElementById("posX").value=q.x;document.getElementById("posY").value=q.y;placeAtStart();saveCurrent();
+  flash(poseValid()?`Start set: ${q.x} cm from the ${side==="L"?"left":"right"} mat edge, ${q.y} cm from the near wall.`:"Careful: part of the robot is outside the launch area. Launch will be refused.",poseValid()?"good":"bad");});
+
+/* ---------- main loop ---------- */
+let lastFrame=0;
+function frame(ts){
+  if(S.running&&S.gen){const mult=+document.getElementById("simSpeed").value;const steps=Math.round(mult*Math.min(50,(ts-lastFrame)||16)/1000/DT);
+    try{for(let i=0;i<Math.max(1,steps);i++){const r=S.gen.next();tick();if(S.time>=MATCH_T){stopRun(false);break;}if(r.done){stopRun(false);break;}}}
+    catch(err){if(err&&err.stop)stopRun(false);else{console.error(err);stopRun(false);flash("Something went wrong running that program.","bad");}}
+    draw();renderScores();}
+  lastFrame=ts;requestAnimationFrame(frame);
+}
+
+/* ---------- python export ---------- */
+function py(list,ind){let o="";const I="    ".repeat(ind);
+  for(const b of list){const F=b.fields||{};
+    switch(b.type){
+      case "spike_move_for":{const s=F.DIR==="B"?"-":"";const a=+F.AMT||0;
+        if(F.UNIT==="s")o+=`${I}await motor_pair.move_for_time(PAIR, ${Math.round(a*1000)}, 0, velocity=${s}state['speed'])\n`;
+        else{const deg=F.UNIT==="cm"?`cm_to_deg(${a})`:F.UNIT==="rot"?`${Math.round(a*360)}`:`${Math.round(a)}`;o+=`${I}await motor_pair.move_for_degrees(PAIR, ${deg}, 0, velocity=${s}state['speed'])\n`;}break;}
+      case "spike_start_moving":o+=`${I}motor_pair.move(PAIR, 0, velocity=${F.DIR==="B"?"-":""}state['speed'])\n`;break;
+      case "spike_stop_moving":o+=`${I}motor_pair.stop(PAIR)\n`;break;
+      case "spike_set_speed":o+=`${I}state['speed'] = pct_to_vel(${+F.PCT||50})\n`;break;
+      case "spike_turn_for":o+=`${I}await gyro_turn(${F.DIR==="L"?"-":""}${+F.DEG||0})\n`;break;
+      case "spike_turn_to":o+=`${I}await gyro_turn(wrap(${+F.HEAD||0} - yaw()))\n`;break;
+      case "spike_reset_yaw":o+=`${I}motion_sensor.reset_yaw(0)\n`;break;
+      case "spike_motor_run":o+=`${I}await motor.run_for_degrees(port.${F.PORT}, ${F.DIR==="CCW"?"-":""}${+F.DEG||0}, state['arm_${F.PORT}'])\n`;break;
+      case "spike_motor_speed":o+=`${I}state['arm_${F.PORT}'] = pct_to_vel(${+F.PCT||75})\n`;break;
+      case "spike_wait":o+=`${I}await runloop.sleep_ms(${Math.round((+F.SEC||0)*1000)})\n`;break;
+      case "spike_repeat":{const inner=py(sub(b,"DO"),ind+1);o+=`${I}for _ in range(${Math.max(0,Math.floor(+F.TIMES||0))}):\n${inner||I+"    pass\n"}`;break;}
+      case "spike_wait_color":o+=`${I}while color_sensor.color(port.E) != color.${F.COLOR.toUpperCase()}:\n${I}    await runloop.sleep_ms(5)\n`;break;
+      case "spike_move_until_color":o+=`${I}motor_pair.move(PAIR, 0, velocity=${F.DIR==="B"?"-":""}state['speed'])\n${I}while color_sensor.color(port.E) != color.${F.COLOR.toUpperCase()}:\n${I}    await runloop.sleep_ms(5)\n${I}motor_pair.stop(PAIR)\n`;break;
+      case "spike_if_color":{const a=py(sub(b,"THEN"),ind+1),e=py(sub(b,"ELSE"),ind+1);o+=`${I}if color_sensor.color(port.E) == color.${F.COLOR.toUpperCase()}:\n${a||I+"    pass\n"}${I}else:\n${e||I+"    pass\n"}`;break;}
+      case "spike_stop_program":o+=`${I}return\n`;break;
+    }}
+  return o;}
+function updatePython(){
+  const out=document.getElementById("pyOut");if(!ws){out.textContent="";return;}
+  const json=Blockly.serialization.workspaces.save(ws);const tops=(json.blocks&&json.blocks.blocks)||[];const start=tops.find(b=>b.type==="spike_start");
+  const body=start?py(chain(start.next&&start.next.block),1):"";
+  out.textContent=`# ${STORE.runs[STORE.cur].name}
+# Generated by BIOGLOW Mission Control for LEGO SPIKE Prime (SPIKE App 3 Python)
+from hub import port, motion_sensor
+import runloop, motor_pair, motor, color_sensor, color
+
+# ---- check these settings against YOUR robot ----
+LEFT_WHEEL, RIGHT_WHEEL = port.A, port.B
+WHEEL_CM = 17.6       # one wheel rotation in cm (56 mm SPIKE wheel)
+MAX_VEL = 1000        # wheel motor top speed in degrees/second
+YAW_SIGN = -1         # if gyro turns go the wrong way, change to 1
+PAIR = motor_pair.PAIR_1
+
+def pct_to_vel(p):
+    return int(MAX_VEL * p / 100)
+
+state = {'speed': pct_to_vel(50), 'turn': pct_to_vel(25), 'arm_C': pct_to_vel(75), 'arm_D': pct_to_vel(75)}
+
+def cm_to_deg(cm):
+    return int(cm * 360 / WHEEL_CM)
+
+def yaw():
+    return YAW_SIGN * motion_sensor.tilt_angles()[0] / 10
+
+def wrap(a):
+    return (a + 180) % 360 - 180
+
+async def gyro_turn(deg):
+    # turn on the spot; positive = right (clockwise)
+    v = state['turn']
+    last, turned = yaw(), 0
+    if deg > 0:
+        motor_pair.move_tank(PAIR, v, -v)
+    else:
+        motor_pair.move_tank(PAIR, -v, v)
+    while abs(turned) < abs(deg) - 1:
+        await runloop.sleep_ms(5)
+        now = yaw()
+        turned += wrap(now - last)
+        last = now
+    motor_pair.stop(PAIR)
+
+async def main():
+    motor_pair.pair(PAIR, LEFT_WHEEL, RIGHT_WHEEL)
+    motion_sensor.reset_yaw(0)
+${body||"    pass\n"}
+runloop.run(main())
+`;}
+document.getElementById("btnCopyPy").onclick=()=>copyText(document.getElementById("pyOut").textContent,"Python copied. Paste it into a new SPIKE Python project.");
+document.getElementById("btnExport").onclick=()=>{saveCurrent();const t=JSON.stringify({bioglow:1,runs:STORE.runs});document.getElementById("ioBox").value=t;copyText(t,"All programs copied. Paste them into a message to your coach or teammate.");};
+document.getElementById("btnImport").onclick=()=>{try{const d=JSON.parse(document.getElementById("ioBox").value);if(!d||!Array.isArray(d.runs))throw 0;STORE.runs=d.runs;STORE.cur=0;fillRunSel();loadRun(0);document.getElementById("ioBox").value="";flash(`Imported ${d.runs.length} programs.`,"good");}catch(e){flash("That text isn't a program export. Paste the full text copied with 'Copy all programs'.","bad");}};
+function copyText(t,okMsg){const box=document.getElementById("ioBox");try{navigator.clipboard.writeText(t).then(()=>flash(okMsg,"good"),()=>{box.value=t;box.select();flash("Copying isn't allowed here: the text is selected in the box below, press Ctrl+C.","bad");});}catch(e){box.value=t;box.select();flash("Copying isn't allowed here: the text is selected in the box below, press Ctrl+C.","bad");}}
+
+/* ---------- boot ---------- */
+resetMissions();
+window.addEventListener("resize",()=>{sizeCanvas();if(ws)Blockly.svgResize(ws);});
+loadRun(Math.min(STORE.cur||0,STORE.runs.length-1));
+sizeCanvas();newMatch();requestAnimationFrame(frame);
+const PAGES=[["home","Home"],["glossary","Glossary"],["missions","Missions"],["calculator","Score calculator"],["strategy","Strategy"],["project","Project & design"],["ideas","Project ideas"],["circuit","Circuit Lab"],["videos","Videos"],["simulator","Simulator"]];
+document.querySelectorAll(".page").forEach(pg=>{const k=pg.dataset.page,i=PAGES.findIndex(p=>p[0]===k);if(k==="home")return;
+  const box=el("div",{class:"wrap"});const pgr=el("div",{class:"pager"});
+  const prev=PAGES[i-1],next=PAGES[i+1];pgr.appendChild(prev?el("a",{href:"#"+prev[0]},`<small>← Previous</small><b>${prev[1]}</b>`):el("span"));
+  if(next)pgr.appendChild(el("a",{href:"#"+next[0],style:"text-align:right"},`<small>Next →</small><b>${next[1]}</b>`));box.appendChild(pgr);pg.appendChild(box);});
+function route(){let k=(location.hash||"#home").slice(1);if(k==="win")k="home";if(!PAGES.some(p=>p[0]===k))k="home";
+  document.querySelectorAll(".page").forEach(pg=>pg.hidden=pg.dataset.page!==k);
+  document.querySelectorAll(".nav ul a").forEach(a=>{if(a.getAttribute("href")==="#"+k)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+  window.scrollTo({top:0,behavior:"instant"});
+  if(k==="simulator"){if(window.__initWS&&!ws){window.__initWS();loadRun(STORE.cur);}sizeCanvas();if(ws)setTimeout(()=>Blockly.svgResize(ws),0);}
+}
+window.addEventListener("hashchange",route);route();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{setupStaticMap("heroMap");setupStaticMap("misMap");draw();});
+})();
+</script>
+
+</body>
+</html>
