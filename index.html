@@ -323,6 +323,60 @@ i.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-alig
 .checklist input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
 .checklist input:checked+span{text-decoration:line-through;color:var(--muted)}
 @media (max-width:980px){.stepper,.carsim,.pinmap{grid-template-columns:1fr}.st-side{border-left:none;border-top:1px solid var(--line)}.st-diagram,.st-diagram svg{min-height:300px}}
+
+/* ---- quiz ---- */
+.qz{background:linear-gradient(160deg,#0b1f16,#173a2a);border-radius:22px;padding:clamp(16px,3vw,32px);color:#f2fbf6;min-height:440px;box-shadow:var(--shadow);position:relative}
+.qz-lobby,.qz-res{max-width:640px;margin:0 auto;display:grid;gap:16px;text-align:center}
+.qz-badge{justify-self:center;font:700 .75rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;background:rgba(92,242,200,.15);color:#5cf2c8;padding:6px 12px;border-radius:99px}
+.qz h3{font:800 clamp(1.6rem,4vw,2.4rem)/1.1 var(--f-display);color:#fff}
+.qz p{color:#c3dccf}
+.qz-form{display:grid;grid-template-columns:2fr 1fr;gap:10px;text-align:left}
+.qz-form label{display:grid;gap:6px;font:600 .85rem var(--f-body);color:#9fc4b2}
+.qz-form input,.qz-form select{font:600 1.05rem var(--f-body);padding:12px 14px;border-radius:12px;border:2px solid #2d5a45;background:#0d2419;color:#fff}
+.qz-modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qz-mode{background:#0d2419;border:2px solid #2d5a45;border-radius:14px;padding:12px;color:#fff;cursor:pointer;display:grid;gap:2px}
+.qz-mode b{font:800 1.1rem var(--f-display)}.qz-mode span{font-size:.85rem;color:#9fc4b2}
+.qz-mode[aria-pressed=true]{border-color:#5cf2c8;box-shadow:0 0 0 3px rgba(92,242,200,.25)}
+.qz-start{font:800 1.15rem var(--f-display);background:#5cf2c8;color:#06231a;border:none;border-radius:14px;padding:16px 22px;cursor:pointer;box-shadow:0 6px 0 #2aa985}
+.qz-start:active{transform:translateY(3px);box-shadow:0 3px 0 #2aa985}
+.qz-err{color:#ffb4a8!important;font-weight:600;min-height:1.2em}
+.qz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font:700 .95rem var(--f-body);flex-wrap:wrap}
+.qz-count,.qz-score{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:99px;font-variant-numeric:tabular-nums}
+.qz-cat{font:700 .72rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:#5cf2c8}
+.qz-q{background:#fff;color:#13261c;border-radius:16px;padding:22px 22px 22px 92px;margin-top:16px;position:relative;min-height:96px;display:flex;align-items:center}
+.qz-q p{color:#13261c;font:800 clamp(1.1rem,2.6vw,1.6rem)/1.3 var(--f-display);text-wrap:balance}
+.qz-timer{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:58px;height:58px;border-radius:50%;background:#7c3aed;color:#fff;display:grid;place-items:center;font:800 1.5rem var(--f-display);font-variant-numeric:tabular-nums}
+.qz-bar{height:8px;background:rgba(255,255,255,.12);border-radius:4px;margin:12px 0;overflow:hidden}
+.qz-bar i{display:block;height:100%;width:100%;background:#5cf2c8;transition:width .1s linear}
+.qz-answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.qz-a{display:flex;align-items:center;gap:14px;border:none;border-radius:14px;padding:18px 16px;min-height:86px;color:#fff;font:700 clamp(.98rem,2vw,1.15rem)/1.3 var(--f-body);text-align:left;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .1s,opacity .2s}
+.qz-a:hover{transform:translateY(-2px)}.qz-a:active{transform:translateY(2px)}
+.qz-a .sh svg{width:34px;height:34px;fill:#fff;flex:none;display:block}
+.qz-a.red{background:#e21b3c}.qz-a.blue{background:#1368ce}.qz-a.yellow{background:#c98a00}.qz-a.green{background:#26890c}
+.qz-a{position:relative}.qz-a.dim{opacity:.25}.qz-a.wrong{opacity:.45}
+.qz-a.right{box-shadow:0 0 0 4px #fff,0 0 26px rgba(255,255,255,.6)}
+.qz-a.right::after,.qz-a.wrong::after{position:absolute;right:12px;top:10px;font:800 .72rem var(--f-body);background:#fff;border-radius:99px;padding:3px 9px}
+.qz-a.right::after{content:"✓ Correct";color:#1f7a3a}.qz-a.wrong::after{content:"✗ Your answer";color:#a3243a}
+.qz-a:disabled{cursor:default;transform:none}
+.qz-fb{margin-top:16px;border-radius:14px;padding:16px 18px;display:grid;gap:8px}
+.qz-fb.ok{background:#1f7a3a}.qz-fb.no{background:#a3243a}
+.qz-fb b{font:800 1.3rem var(--f-display)}.qz-fb p{color:#fff}
+.qz-next{justify-self:end;font:800 1rem var(--f-display);background:#fff;color:#13261c;border:none;border-radius:12px;padding:12px 18px;cursor:pointer}
+.qz-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.qz-stats div{background:rgba(255,255,255,.08);border-radius:14px;padding:14px}
+.qz-stats b{display:block;font:800 1.8rem var(--f-display);color:#5cf2c8;font-variant-numeric:tabular-nums}
+.qz-stats span{font-size:.85rem;color:#9fc4b2}
+.qz-cats{display:grid;gap:8px;text-align:left}
+.qz-catrow{display:grid;grid-template-columns:110px 1fr 46px;gap:10px;align-items:center;font-size:.9rem}
+.qz-meter{height:10px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden}.qz-meter i{display:block;height:100%;background:#5cf2c8}
+.qz-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.qz-hint{font-size:.85rem}
+.qz-review{text-align:left;background:rgba(255,255,255,.06);border-radius:14px;padding:12px 16px}
+.qz-review summary{cursor:pointer;font-weight:700}
+.qz-review ol{margin:10px 0 0;padding-left:20px;display:grid;gap:8px}
+.qz-review li{display:grid;gap:2px;font-size:.9rem;color:#c3dccf}.qz-review li b{color:#fff}
+.qz-review li.no b::after{content:"  ✗";color:#ff8a8a}.qz-review li.ok b::after{content:"  ✓";color:#5cf2c8}
+@media (max-width:640px){.qz-answers{grid-template-columns:1fr}.qz-form{grid-template-columns:1fr}.qz-a{min-height:64px}.qz-q{padding:72px 16px 16px}.qz-timer{left:50%;top:10px;transform:translateX(-50%)}}
 footer{padding-block:32px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
 
 @media (max-width:980px){
@@ -348,12 +402,13 @@ section[id]{scroll-margin-top:64px}
       <li><a href="#home">Home</a></li>
       <li><a href="#glossary">Glossary</a></li>
       <li><a href="#missions">Missions</a></li>
-      <li><a href="#calculator">Score calculator</a></li>
+      <li><a href="#calculator">Scoring</a></li>
       <li><a href="#strategy">Strategy</a></li>
-      <li><a href="#project">Project &amp; design</a></li>
-      <li><a href="#ideas">Project ideas</a></li>
+      <li><a href="#project">Judging</a></li>
+      <li><a href="#ideas">Ideas</a></li>
       <li><a href="#circuit">Circuit Lab</a></li>
       <li><a href="#videos">Videos</a></li>
+      <li><a href="#quiz">Quiz</a></li>
       <li><a href="#simulator" class="sim">Simulator</a></li>
     </ul>
   </div>
@@ -675,6 +730,17 @@ section[id]{scroll-margin-top:64px}
       <div class="card"><h3>Safety first</h3><ul><li>Switch both switches off before changing any wire</li><li>Never connect 5V straight to GND</li><li>Check battery + and − before connecting</li><li>Lift the car so the wheels are off the table for the first test</li><li>Ask a coach before using a new battery or charger</li></ul></div>
       <div class="card"><h3>If something goes wrong</h3><ul><li><b>A wheel spins backwards:</b> swap that motor's two wires</li><li><b>Nothing moves:</b> ENA/ENB jumpers removed? Battery charged? Common GND?</li><li><b>Phone won't connect:</b> HC-06 light blinking? Pair again with PIN 1234 or 0000</li><li><b>Upload fails:</b> unplug HC-06 TXD and RXD</li></ul></div>
     </div>
+  </div>
+</section>
+
+<section id="quiz" class="page" data-page="quiz">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow">Test yourself</div>
+      <h2>Rules &amp; Terms Challenge</h2>
+      <p class="lead">30 timed questions on the rules, missions, scoring, judging and Core Values. Answer quickly for more points, then download your results as a PDF and send it to your coach.</p>
+    </div>
+    <div class="qz" id="quizApp" aria-live="polite"></div>
   </div>
 </section>
 
@@ -1584,7 +1650,7 @@ resetMissions();
 window.addEventListener("resize",()=>{sizeCanvas();if(ws)Blockly.svgResize(ws);});
 loadRun(Math.min(STORE.cur||0,STORE.runs.length-1));
 sizeCanvas();newMatch();requestAnimationFrame(frame);
-const PAGES=[["home","Home"],["glossary","Glossary"],["missions","Missions"],["calculator","Score calculator"],["strategy","Strategy"],["project","Project & design"],["ideas","Project ideas"],["circuit","Circuit Lab"],["videos","Videos"],["simulator","Simulator"]];
+const PAGES=[["home","Home"],["glossary","Glossary"],["missions","Missions"],["calculator","Score calculator"],["strategy","Strategy"],["project","Project & design"],["ideas","Project ideas"],["circuit","Circuit Lab"],["videos","Videos"],["quiz","Quiz"],["simulator","Simulator"]];
 document.querySelectorAll(".page").forEach(pg=>{const k=pg.dataset.page,i=PAGES.findIndex(p=>p[0]===k);if(k==="home")return;
   const box=el("div",{class:"wrap"});const pgr=el("div",{class:"pager"});
   const prev=PAGES[i-1],next=PAGES[i+1];pgr.appendChild(prev?el("a",{href:"#"+prev[0]},`<small>← Previous</small><b>${prev[1]}</b>`):el("span"));
@@ -1933,6 +1999,136 @@ function draw(m){const s=cv.width/AW;cx.setTransform(s,0,0,s,0,0);
 requestAnimationFrame(frame);
 go(0);
 window.__circuitShow=()=>{size();CarStage.show(svg,step,1,1,aspect());};
+})();
+
+</script>
+<script>
+/* ======================= RULES QUIZ ======================= */
+(function(){
+"use strict";
+const root=document.getElementById("quizApp");if(!root)return;
+// [category, question, [answers], correctIndex, explanation]
+const BANK=[
+ ["Robot Game","How long is one Robot Game match?",["2 minutes","2 minutes 30 seconds","3 minutes","5 minutes"],1,"Every match lasts 2:30. Plan your runs and attachment swaps to fit."],
+ ["Robot Game","You play three matches. Which score counts for the ranking?",["The average","The last one","Your best one","All three added"],2,"Only your best match counts. Your 2nd and 3rd best only break ties."],
+ ["Scoring","What is the maximum Robot Game score this season?",["400","480","530","600"],2,"Top teams have scored the full 530 points."],
+ ["Judging","How much is each of the four judged areas worth?",["10%","25%","40%","It depends on the event"],1,"Robot Game, Robot Design, Innovation Project and Core Values are 25% each."],
+ ["Scoring","How many precision tokens does a team start each match with?",["3","4","6","10"],2,"You start with 6 tokens, worth 50 points."],
+ ["Rules","You touch the robot while it is OUTSIDE home. What happens?",["Nothing","You lose one precision token","The match ends","You lose 50 points"],1,"That is an interruption: you lose a precision token and must relaunch from home."],
+ ["Scoring","Your robot and all equipment fit in one launch area under 30.5 cm tall. You earn…",["5 points","10 points","20 points","Nothing"],2,"Passing equipment inspection is worth 20 points."],
+ ["Rules","How many technicians can stand at one side of the table at a time?",["1","2","3","The whole team"],1,"A maximum of two per side; others can swap in."],
+ ["Rules","What is the maximum number of motors a robot may use in a match?",["2","4","6","No limit"],1,"One controller and at most four motors."],
+ ["Rules","Which sensor is NOT allowed?",["Color sensor","Gyro sensor","Distance sensor","Camera"],3,"Only touch/force, color, distance and gyro sensors are allowed."],
+ ["Rules","Can you steer the robot with a remote control during a match?",["Yes, always","Only for the last 30 seconds","No, the robot must run by itself","Only in home"],2,"The robot is autonomous after launch. No remote controls."],
+ ["Rules","Which materials may you cut?",["Any LEGO part","LEGO string and pneumatic tubing only","Tape and paper","Nothing at all"],1,"Everything must be LEGO in factory condition, except LEGO string and pneumatic tubing."],
+ ["Rules","What notes can you bring to the competition table?",["A laptop","One sheet of notebook paper per home area","Nothing","Unlimited paper"],1,"One sheet of notebook paper for each home area."],
+ ["Rules","Two teams tie on their best score. What breaks the tie?",["A coin toss","Their 2nd and 3rd best scores","Judging score","Fastest run"],1,"The 2nd, then 3rd best scores break ties."],
+ ["Rules","The rulebook and a Challenge Update disagree. Which wins?",["The rulebook","The Challenge Update","The referee's mood","Whichever is older"],1,"Challenge Updates overrule the rulebook."],
+ ["Missions","What changed for M04 Lucky Leaves in the Challenge Updates?",["It was removed","Leaves are randomised and the katydid position is not told","It is worth double","It must be done first"],1,"Your attachment must work for any leaf arrangement."],
+ ["Missions","How do you score M10 Fragile Microhabitats?",["Push them into home","Leave the spider and snail habitats in their original position","Knock them over","Carry them to a dock"],1,"20 free points: plan every path around them."],
+ ["Missions","The M07 Humongous Fungus bonus needs…",["A second robot","The opposing team's plant root to be extended","A faster robot","The coach's help"],1,"It needs Coopertition with the team on the next table."],
+ ["Missions","Missions 13, 14 and 15 sit on…",["The far wall","Three interchangeable docks: mine, city and farm","The launch areas","The black lines"],1,"Your team chooses which model goes on which dock."],
+ ["Missions","The M13 keystone species is…",["Given to you by the referee","Your own LEGO model built from bag 20","A printed card","Optional decoration"],1,"It counts as equipment and is checked at inspection."],
+ ["Missions","M08 Tangled scores 30 points when…",["The vine is touching the mat","The tree is knocked over","The robot climbs the tree","The seed is in home"],0,"One action, 30 points."],
+ ["Core Values","What Gracious Professionalism score does a referee usually give at a match?",["1","2","3","5"],2,"3 is typical, 4 for going above and beyond, 2 for poor behaviour."],
+ ["Core Values","Which of these is NOT one of the six Core Values?",["Discovery","Inclusion","Speed","Fun"],2,"The six are Discovery, Innovation, Impact, Inclusion, Teamwork and Fun."],
+ ["Core Values","What does Coopertition mean?",["Copying other teams","Helping and cooperating with other teams while competing","Working alone","Competing without rules"],1,"Kindness and cooperation, even with competitors."],
+ ["Judging","What is the correct order of the Engineering Design Process?",["Create, Identify, Iterate, Design, Communicate","Identify, Design, Create, Iterate, Communicate","Design, Create, Identify, Communicate, Iterate","Iterate, Create, Design, Identify, Communicate"],1,"Identify → Design → Create → Iterate → Communicate."],
+ ["Judging","What is this season's Innovation Project challenge?",["Build the fastest robot","Find a problem that puts biodiversity at risk and design a solution","Design a new LEGO set","Write a report about rainforests"],1,"Biodiversity is the BIOGLOW theme."],
+ ["Judging","What are the four rubric levels, lowest to highest?",["Bad, OK, Good, Great","Beginning, Developing, Accomplished, Exceeds","1 star to 4 stars","Bronze, Silver, Gold, Platinum"],1,"Aim for Accomplished (3) or better in every row."],
+ ["Judging","Who should answer the judges' questions?",["The coach","Only the team captain","The students","Parents"],2,"Judges talk to the students. Everyone should be able to explain the work."],
+ ["Judging","The Champion's Award goes to the team that…",["Has the best robot score","Is best overall across the judged areas","Has the most members","Travelled furthest"],1,"Best overall performance (Coaching is not included)."],
+ ["Rules","Where may technicians touch the robot without any penalty?",["Anywhere","In home","On the black lines","Near the docks"],1,"Inside home you can handle the robot and swap attachments."]
+];
+const COLORS=["red","blue","yellow","green"];
+const SHAPES=['<svg viewBox="0 0 32 32"><path d="M16 4 L29 27 H3 Z"/></svg>','<svg viewBox="0 0 32 32"><path d="M16 3 L29 16 L16 29 L3 16 Z"/></svg>','<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5"/></svg>','<svg viewBox="0 0 32 32"><rect x="4.5" y="4.5" width="23" height="23" rx="2"/></svg>'];
+const LIMIT=20;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let S=null,timer=null;
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function lobby(){clearInterval(timer);let saved={};try{saved=JSON.parse(localStorage.getItem("bioglow-quiz-player"))||{};}catch(e){}
+  root.innerHTML=`<div class="qz-lobby">
+    <div class="qz-badge">FLL BIOGLOW</div><h3>Rules &amp; Terms Challenge</h3>
+    <p>Answer fast: correct answers earn up to 1000 points, more for speed. Build a streak for bonus points. At the end, download your results as a PDF and send it to your coach.</p>
+    <div class="qz-form">
+      <label for="qzName">Your name<input id="qzName" maxlength="40" autocomplete="name" value="${esc(saved.name||"")}" placeholder="First and last name"></label>
+      <label for="qzTeam">Team<select id="qzTeam"><option>Team 1</option><option>Team 2</option><option>Other</option></select></label>
+    </div>
+    <div class="qz-modes" role="group" aria-label="Quiz length">
+      <button type="button" class="qz-mode" data-n="30" aria-pressed="true"><b>Full</b><span>All 30 questions</span></button>
+      <button type="button" class="qz-mode" data-n="15" aria-pressed="false"><b>Quick</b><span>15 random questions</span></button>
+    </div>
+    <p class="qz-err" id="qzErr" role="alert"></p>
+    <button type="button" class="qz-start" id="qzStart">Start the quiz</button></div>`;
+  if(saved.team)root.querySelector("#qzTeam").value=saved.team;
+  root.querySelectorAll(".qz-mode").forEach(b=>b.onclick=()=>root.querySelectorAll(".qz-mode").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false")));
+  root.querySelector("#qzStart").onclick=()=>{const name=root.querySelector("#qzName").value.trim(),team=root.querySelector("#qzTeam").value;
+    if(!name){root.querySelector("#qzErr").textContent="Type your name first, so your coach knows whose results these are.";root.querySelector("#qzName").focus();return;}
+    try{localStorage.setItem("bioglow-quiz-player",JSON.stringify({name,team}));}catch(e){}
+    const n=+root.querySelector('.qz-mode[aria-pressed="true"]').dataset.n;
+    const qs=(n>=BANK.length?shuffle(BANK):shuffle(BANK).slice(0,n)).map(q=>{const order=shuffle([0,1,2,3]);return {cat:q[0],q:q[1],ans:order.map(i=>q[2][i]),correct:order.indexOf(q[3]),why:q[4]};});
+    S={name,team,qs,i:0,score:0,streak:0,best:0,log:[],started:new Date()};question();};}
+function question(){const q=S.qs[S.i];let left=LIMIT;const t0=performance.now();
+  root.innerHTML=`<div class="qz-top"><span class="qz-count">${S.i+1} / ${S.qs.length}</span><span class="qz-cat">${esc(q.cat)}</span><span class="qz-score">${S.score} pts</span></div>
+   <div class="qz-q"><div class="qz-timer"><span id="qzT">${LIMIT}</span></div><p>${esc(q.q)}</p></div>
+   <div class="qz-bar"><i id="qzBar"></i></div>
+   <div class="qz-answers">${q.ans.map((a,k)=>`<button type="button" class="qz-a ${COLORS[k]}" data-k="${k}"><span class="sh">${SHAPES[k]}</span><span class="tx">${esc(a)}</span></button>`).join("")}</div>`;
+  root.querySelectorAll(".qz-a").forEach(b=>b.onclick=()=>answer(+b.dataset.k,(performance.now()-t0)/1000));
+  const bar=root.querySelector("#qzBar");
+  clearInterval(timer);timer=setInterval(()=>{const el=(performance.now()-t0)/1000;left=Math.max(0,LIMIT-el);root.querySelector("#qzT").textContent=Math.ceil(left);bar.style.width=(left/LIMIT*100)+"%";if(left<=0)answer(-1,LIMIT);},100);
+  root.scrollIntoView({block:"nearest"});}
+function answer(k,secs){clearInterval(timer);const q=S.qs[S.i];const ok=k===q.correct;let pts=0;
+  if(ok){S.streak++;pts=Math.round(1000*(1-Math.min(secs,LIMIT)/LIMIT/2));const bonus=Math.min(500,(S.streak-1)*100);pts+=bonus;S.best=Math.max(S.best,S.streak);}else S.streak=0;
+  S.score+=pts;S.log.push({cat:q.cat,q:q.q,yours:k>=0?q.ans[k]:"(no answer)",correct:q.ans[q.correct],ok,pts,secs:Math.min(secs,LIMIT)});
+  root.querySelectorAll(".qz-a").forEach(b=>{const j=+b.dataset.k;b.disabled=true;if(j===q.correct)b.classList.add("right");else b.classList.add(j===k?"wrong":"dim");});
+  const fb=document.createElement("div");fb.className="qz-fb "+(ok?"ok":"no");
+  fb.innerHTML=`<div><b>${ok?"Correct!":k<0?"Time's up!":"Not quite"}</b> ${ok?`+${pts} points${S.streak>1?` · streak ${S.streak} 🔥`:""}`:`The answer is: ${esc(q.ans[q.correct])}`}</div><p>${esc(q.why)}</p><button type="button" class="qz-next">${S.i+1<S.qs.length?"Next question →":"See my results →"}</button>`;
+  root.appendChild(fb);const nb=fb.querySelector(".qz-next");nb.onclick=()=>{S.i++;if(S.i<S.qs.length)question();else results();};nb.focus({preventScroll:true});
+  root.querySelector(".qz-score").textContent=S.score+" pts";}
+function cats(){const m={};S.log.forEach(l=>{m[l.cat]=m[l.cat]||{ok:0,n:0};m[l.cat].n++;if(l.ok)m[l.cat].ok++;});return m;}
+function rankTitle(p){return p>=90?"Rules Master":p>=75?"Field Expert":p>=50?"On the right track":"Keep studying";}
+function results(){const right=S.log.filter(l=>l.ok).length,pct=Math.round(right/S.log.length*100);const c=cats();
+  root.innerHTML=`<div class="qz-res">
+    <div class="qz-badge">${esc(rankTitle(pct))}</div>
+    <h3>${esc(S.name)}, you scored ${S.score} points</h3>
+    <div class="qz-stats"><div><b>${right}/${S.log.length}</b><span>correct</span></div><div><b>${pct}%</b><span>accuracy</span></div><div><b>${S.best}</b><span>best streak</span></div></div>
+    <div class="qz-cats">${Object.entries(c).map(([k,v])=>`<div class="qz-catrow"><span>${esc(k)}</span><div class="qz-meter"><i style="width:${Math.round(v.ok/v.n*100)}%"></i></div><b>${v.ok}/${v.n}</b></div>`).join("")}</div>
+    <div class="qz-actions"><button type="button" class="qz-start" id="qzPdf">Download my results (PDF)</button><button type="button" class="btn" id="qzAgain">Play again</button></div>
+    <p class="qz-err" id="qzPdfMsg" role="status"></p>
+    <p class="qz-hint">Send the PDF to your coach by email or Teams.</p>
+    <details class="qz-review"><summary>Review every question</summary><ol>${S.log.map(l=>`<li class="${l.ok?"ok":"no"}"><b>${esc(l.q)}</b><span>Your answer: ${esc(l.yours)}</span>${l.ok?"":`<span>Correct answer: ${esc(l.correct)}</span>`}</li>`).join("")}</ol></details></div>`;
+  root.querySelector("#qzAgain").onclick=lobby;root.querySelector("#qzPdf").onclick=pdf;}
+function loadJsPDF(){return new Promise((res,rej)=>{if(window.jspdf)return res(window.jspdf);const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=()=>res(window.jspdf);s.onerror=rej;document.head.appendChild(s);});}
+async function pdf(){const msg=root.querySelector("#qzPdfMsg");msg.textContent="Making your PDF…";let lib;
+  try{lib=await loadJsPDF();}catch(e){msg.textContent="The PDF maker couldn't load. Check your internet connection and try again.";return;}
+  const {jsPDF}=lib;const doc=new jsPDF({unit:"mm",format:"a4"});const W=210,M=16;let y=0;
+  const right=S.log.filter(l=>l.ok).length,pct=Math.round(right/S.log.length*100);
+  doc.setFillColor(14,143,115);doc.rect(0,0,W,32,"F");doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(18);doc.text("FLL BIOGLOW · Rules & Terms Challenge",M,15);
+  doc.setFont("helvetica","normal");doc.setFontSize(10.5);doc.text("Quiz results · Ambassador International Academy",M,23);
+  doc.setTextColor(19,38,28);y=44;doc.setFontSize(11);
+  const d=S.started;const ds=d.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"})+", "+d.toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  [["Name",S.name],["Team",S.team],["Date",ds],["Questions",String(S.log.length)]].forEach(([k,v])=>{doc.setFont("helvetica","bold");doc.text(k+":",M,y);doc.setFont("helvetica","normal");doc.text(v,M+28,y);y+=6.5;});
+  y+=3;const boxes=[["Score",S.score+" pts"],["Correct",right+"/"+S.log.length],["Accuracy",pct+"%"],["Best streak",String(S.best)]];const bw=(W-2*M-9)/4;
+  boxes.forEach(([k,v],i)=>{const x=M+i*(bw+3);doc.setFillColor(232,238,228);doc.roundedRect(x,y,bw,20,2,2,"F");doc.setFontSize(9);doc.setTextColor(79,99,87);doc.text(k.toUpperCase(),x+4,y+7);doc.setFontSize(15);doc.setTextColor(19,38,28);doc.setFont("helvetica","bold");doc.text(v,x+4,y+16);doc.setFont("helvetica","normal");});
+  y+=30;doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("By topic",M,y);y+=6;doc.setFont("helvetica","normal");doc.setFontSize(10);
+  Object.entries(cats()).forEach(([k,v])=>{doc.text(k,M,y);doc.setFillColor(220,228,218);doc.rect(M+35,y-3.2,100,4,"F");doc.setFillColor(14,143,115);doc.rect(M+35,y-3.2,100*v.ok/v.n,4,"F");doc.text(`${v.ok}/${v.n}`,M+140,y);y+=6.5;});
+  y+=4;doc.setFont("helvetica","bold");doc.setFontSize(12);doc.text("Every question",M,y);y+=4;
+  const colQ=W-2*M-32;
+  S.log.forEach((l,i)=>{doc.setFontSize(9.5);const qlines=doc.splitTextToSize(`${i+1}. ${l.q}`,colQ);const yl=doc.splitTextToSize(`Your answer: ${l.yours}`,colQ);const cl=l.ok?[]:doc.splitTextToSize(`Correct answer: ${l.correct}`,colQ);
+    const h=(qlines.length+yl.length+cl.length)*4.4+5;if(y+h>282){doc.addPage();y=18;}
+    doc.setFillColor(l.ok?214:247,l.ok?241:214,l.ok?222:214);doc.rect(M,y,W-2*M,h,"F");
+    let yy=y+5;doc.setFont("helvetica","bold");doc.setTextColor(19,38,28);doc.text(qlines,M+3,yy);yy+=qlines.length*4.4;
+    doc.setFont("helvetica","normal");doc.text(yl,M+3,yy);yy+=yl.length*4.4;if(cl.length){doc.setTextColor(140,30,30);doc.text(cl,M+3,yy);}
+    doc.setTextColor(l.ok?20:140,l.ok?82:30,l.ok?42:30);doc.setFont("helvetica","bold");doc.text(l.ok?"Correct":"Wrong",W-M-3,y+5,{align:"right"});
+    doc.setFont("helvetica","normal");doc.setTextColor(79,99,87);doc.text(`${l.pts} pts`,W-M-3,y+10,{align:"right"});y+=h+2;});
+  const pages=doc.getNumberOfPages();for(let p=1;p<=pages;p++){doc.setPage(p);doc.setFontSize(8);doc.setTextColor(120,130,124);doc.text(`${S.name} · ${S.team} · page ${p} of ${pages}`,M,292);}
+  const fname=`BIOGLOW-quiz-${S.name.replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"")||"student"}.pdf`;
+  const blob=doc.output("blob");
+  let dl=null;try{dl=window.claude&&window.claude.use?await window.claude.use("downloads"):null;}catch(e){dl=null;}
+  if(dl){try{await dl.save({filename:fname,data:blob});msg.textContent="Saved. Now send the PDF to your coach.";}
+    catch(e){msg.textContent=e&&e.code==="declined"?"Download cancelled. Press the button again when you're ready.":e&&e.code==="rate_limited"?"Please wait a moment, then press the button again.":"Your browser couldn't save the file here. Open the website in a desktop browser and try again.";}return;}
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);msg.textContent="Your PDF is downloading. Now send it to your coach.";}
+lobby();
 })();
 
 </script>
