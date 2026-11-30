@@ -265,6 +265,64 @@ h3.sub{margin-bottom:12px}
 .ph .play::after{content:"";border-left:14px solid #fff;border-top:9px solid transparent;border-bottom:9px solid transparent;margin-left:4px}
 @media (max-width:760px){.lab{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.soon-dot{animation:none}}
+
+/* ---- circuit lab ---- */
+.lab-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.lab-tabs .chip{text-decoration:none}
+.muted-note{color:var(--muted);font-size:.9rem;margin-top:8px}
+.vid-wrap{border-radius:16px;overflow:hidden;background:#0d1813;box-shadow:var(--shadow);border:1px solid var(--line)}
+.vid-wrap video{width:100%;display:block;aspect-ratio:16/9;background:#0d1813}
+.stepper{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.st-diagram{background:#f4f6f2;min-height:420px;display:grid}
+.st-diagram svg{width:100%;height:100%;min-height:420px;display:block}
+.st-side{padding:22px;display:grid;gap:12px;align-content:start;border-left:1px solid var(--line);min-width:0}
+.st-num{font:700 .75rem var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+.st-side h3{font-size:1.35rem}
+.st-side p{color:var(--muted);font-size:.95rem}
+.st-side table{font-size:.86rem}
+i.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px}
+.st-nav{display:flex;gap:8px;flex-wrap:wrap}
+.st-dots{display:flex;gap:4px;flex-wrap:wrap}
+.st-dots button{width:22px;height:8px;border-radius:4px;border:none;background:var(--line);cursor:pointer;padding:0}
+.st-dots button.on{background:var(--accent)}
+.st-dots button[aria-current=step]{box-shadow:0 0 0 2px var(--glow)}
+.pinmap{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.code-grid{align-items:start}
+.code-grid pre.code{max-height:520px}
+.explain{display:grid;gap:8px}
+.explain details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.explain summary{font:700 1rem var(--f-display);cursor:pointer}
+.explain p{color:var(--muted);font-size:.93rem;margin-top:8px}
+.carsim{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;align-items:start}
+#csArena{width:100%;display:block;touch-action:none}
+.cs-serial{padding:10px 12px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted);overflow-wrap:anywhere}
+.cs-serial code{color:var(--ink);font-weight:600}
+.cs-right{display:grid;gap:14px;min-width:0}
+.cs-phone{background:#111;border-radius:30px;padding:14px}
+.cs-phone>*{background:#1b2430}
+.cs-bar{display:flex;justify-content:space-between;color:#fff;font:700 .9rem var(--f-body);padding:12px 14px;border-radius:20px 20px 0 0}
+.cs-bar i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#2fd36f;box-shadow:0 0 8px #2fd36f;margin-right:4px}
+.cs-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px 14px}
+.cs-pad button,.cs-row button{background:#2c3a4d;color:#fff;border:none;border-radius:14px;padding:12px 4px;font:800 1.2rem var(--f-display);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.cs-pad button small{display:block;font:600 .68rem var(--f-body);color:#9fb3c8}
+.cs-pad button.stop{background:#c62828}
+.cs-pad button.down,.cs-row button.down{background:#0e8f73;transform:scale(.96)}
+.cs-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 14px}
+.cs-row button{font:700 .8rem var(--f-body);padding:12px 4px}
+.cs-row button[aria-pressed=true]{background:#f2c200;color:#1d1d1d}
+.cs-speed{display:grid;gap:6px;color:#cfe;font:600 .85rem var(--f-body);padding:10px 14px 16px;border-radius:0 0 20px 20px}
+.cs-speed b{color:#5cf2c8}
+.cs-pins{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:10px}
+.cs-pins .pin{display:grid;grid-template-columns:44px 1fr auto;gap:6px;align-items:center;font-size:.78rem;padding:5px 8px;border-radius:7px;background:var(--surface-2)}
+.cs-pins .pin b{font-family:var(--f-mono)}
+.cs-pins .pin span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cs-pins .pin em{font:700 .72rem var(--f-mono);font-style:normal;color:var(--muted)}
+.cs-pins .pin.hi{background:#d6f1de}.cs-pins .pin.hi em,.cs-pins .pin.hi b{color:#14522a}
+.checklist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.checklist label{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;font-size:.92rem}
+.checklist input{margin-top:3px;width:18px;height:18px;accent-color:var(--accent)}
+.checklist input:checked+span{text-decoration:line-through;color:var(--muted)}
+@media (max-width:980px){.stepper,.carsim,.pinmap{grid-template-columns:1fr}.st-side{border-left:none;border-top:1px solid var(--line)}.st-diagram,.st-diagram svg{min-height:300px}}
 footer{padding-block:32px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
 
 @media (max-width:980px){
@@ -493,27 +551,129 @@ section[id]{scroll-margin-top:64px}
   <div class="wrap">
     <div class="sec-head">
       <div class="eyebrow">Innovation Project · Arduino</div>
-      <h2>Circuit Lab</h2>
-      <p class="lead">The innovation team's Arduino robot: how to assemble the circuit, the code, and a virtual simulator to test it over winter break. Content arrives here as soon as the circuit design is ready.</p>
+      <h2>Circuit Lab: Bluetooth Robot Car</h2>
+      <p class="lead">Build a 4-wheel robot car you drive from an Android phone. Watch the video, follow the 15 wiring steps, then test the code on the virtual car before you power the real one.</p>
     </div>
-    <div class="soon"><span class="soon-dot" aria-hidden="true"></span><div><b>Coming soon</b><p>Your coach is preparing the circuit design. Check back here, or watch for an email.</p></div></div>
-    <div class="lab">
-      <div class="card slot"><span class="eyebrow">Step 1</span><h3>Assembly video</h3><div class="ph ph-video"><span class="play" aria-hidden="true"></span><p>Animated step-by-step build: each part placed in order, coloured wires with pin labels.</p></div></div>
-      <div class="card slot"><span class="eyebrow">Step 2</span><h3>Virtual simulator</h3><div class="ph"><svg viewBox="0 0 120 70" aria-hidden="true"><rect x="6" y="10" width="58" height="44" rx="4"/><circle cx="20" cy="22" r="3"/><path d="M64 24h20M64 34h28M64 44h20"/><circle cx="96" cy="34" r="8"/></svg><p>Open the circuit in your browser (Wokwi or Tinkercad), press Run, change the code and watch it respond.</p></div></div>
-      <div class="card slot"><span class="eyebrow">Step 3</span><h3>Wiring diagram</h3><div class="ph"><svg viewBox="0 0 120 70" aria-hidden="true"><path d="M10 15h40v20h40M10 35h25v20h60M10 55h15"/><circle cx="10" cy="15" r="3"/><circle cx="10" cy="35" r="3"/><circle cx="10" cy="55" r="3"/></svg><p>Every connection: which pin goes where, with wire colours.</p></div></div>
-      <div class="card slot"><span class="eyebrow">Step 4</span><h3>Parts list</h3><div class="ph"><div class="table-wrap" style="width:100%"><table><thead><tr><th>Part</th><th>Qty</th><th>Notes</th></tr></thead><tbody><tr><td>Arduino board</td><td class="num">–</td><td>Model to be confirmed</td></tr><tr><td>Sensors</td><td class="num">–</td><td>To be confirmed</td></tr><tr><td>Motors / driver</td><td class="num">–</td><td>To be confirmed</td></tr><tr><td>Power</td><td class="num">–</td><td>To be confirmed</td></tr></tbody></table></div></div></div>
-      <div class="card slot wide"><span class="eyebrow">Step 5</span><h3>The code, explained</h3><div class="ph"><pre class="code" style="width:100%;margin:0;border-radius:10px">// Arduino code will appear here
-void setup() {
-  // runs once
-}
 
-void loop() {
-  // runs again and again
-}</pre><p>Each line explained in plain words, so you can change it with confidence.</p></div></div>
+    <div class="lab-tabs" role="tablist" aria-label="Circuit Lab sections">
+      <a href="#circuit" data-jump="cl-video" class="chip" aria-pressed="true">1 · Video</a>
+      <a href="#circuit" data-jump="cl-steps" class="chip">2 · Wiring steps</a>
+      <a href="#circuit" data-jump="cl-parts" class="chip">3 · Parts &amp; pins</a>
+      <a href="#circuit" data-jump="cl-code" class="chip">4 · Code</a>
+      <a href="#circuit" data-jump="cl-sim" class="chip">5 · Virtual car</a>
+      <a href="#circuit" data-jump="cl-check" class="chip">6 · Checklist</a>
     </div>
-    <div class="grid2" style="margin-top:18px">
-      <div class="card"><h3>Get ready now</h3><ul><li>Learn the parts of an Arduino: digital pins, analog pins, 5V, GND</li><li>Try a free Wokwi or Tinkercad account and blink an LED</li><li>Revise <code>setup()</code>, <code>loop()</code>, <code>digitalWrite()</code> and <code>analogRead()</code></li></ul></div>
-      <div class="card"><h3>Safety first</h3><ul><li>Unplug power before changing any wire</li><li>Never connect 5V straight to GND</li><li>Check battery polarity (+ and −) before connecting</li><li>Ask a coach before using a new power supply</li></ul></div>
+
+    <h3 class="sub" id="cl-video">Assembly video</h3>
+    <div class="vid-wrap"><video controls preload="metadata" playsinline src="BT_Robot_Car_Assembly.mp4"></video></div>
+    <p class="muted-note">2 min 21 s · pause on each step. The coloured squares in each table match the wire colours.</p>
+
+    <h3 class="sub" id="cl-steps" style="margin-top:36px">Wiring steps</h3>
+    <div class="stepper">
+      <div class="st-diagram"><svg id="clStage" role="img" aria-label="Wiring diagram for the current step"></svg></div>
+      <div class="st-side">
+        <div class="st-num" id="clNum"></div>
+        <h3 id="clTitle"></h3>
+        <p id="clIntro"></p>
+        <div id="clTable"></div>
+        <div class="note" id="clTip"></div>
+        <div class="st-nav">
+          <button class="btn" id="clPrev" type="button">← Back</button>
+          <button class="btn" id="clReplay" type="button">↻ Replay</button>
+          <button class="btn primary" id="clNext" type="button">Next →</button>
+        </div>
+        <div class="st-dots" id="clDots"></div>
+      </div>
+    </div>
+
+    <h3 class="sub" id="cl-parts" style="margin-top:36px">Parts list</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Part</th><th>Qty</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Arduino Uno + USB cable</td><td class="num">1</td><td>The brain of the car</td></tr>
+        <tr><td>L298N motor driver</td><td class="num">2</td><td>Driver L for left motors, Driver R for right motors</td></tr>
+        <tr><td>DC gear motor + wheel</td><td class="num">4</td><td>Yellow "TT" motors are fine</td></tr>
+        <tr><td>HC-06 Bluetooth module</td><td class="num">1</td><td>Classic Bluetooth: works with Android, not iPhone</td></tr>
+        <tr><td>White LED (front lights)</td><td class="num">2</td><td>Long leg is + (anode)</td></tr>
+        <tr><td>Red LED (back lights)</td><td class="num">2</td><td>Long leg is + (anode)</td></tr>
+        <tr><td>220 Ω resistor</td><td class="num">4</td><td>One per LED (red-red-brown bands)</td></tr>
+        <tr><td>Active buzzer</td><td class="num">1</td><td>The horn</td></tr>
+        <tr><td>On/off switch</td><td class="num">2</td><td>One for the motors, one for the Arduino</td></tr>
+        <tr><td>Battery + holder</td><td class="num">1</td><td>Best: 2 × 18650 (7.4 V). The 9V in the diagram works but runs flat fast</td></tr>
+        <tr><td>Jumper wires, chassis, screws</td><td class="num">–</td><td>Male-to-female wires for the HC-06 and driver headers</td></tr>
+      </tbody></table></div>
+
+    <h3 class="sub" style="margin-top:28px">Pin map</h3>
+    <div class="pinmap">
+      <div class="table-wrap"><table><thead><tr><th>Arduino pin</th><th>Goes to</th><th>Job</th></tr></thead><tbody>
+        <tr><td><b>D2, D3</b></td><td>Driver R IN1, IN2</td><td>Back Right motor direction</td></tr>
+        <tr><td><b>D4, D7</b></td><td>Driver R IN3, IN4</td><td>Front Right motor direction</td></tr>
+        <tr><td><b>D5, D6</b></td><td>Driver R ENA, ENB</td><td>Right motors speed (PWM)</td></tr>
+        <tr><td><b>D8, D9</b></td><td>Driver L IN1, IN2</td><td>Front Left motor direction</td></tr>
+        <tr><td><b>D12, D13</b></td><td>Driver L IN3, IN4</td><td>Back Left motor direction</td></tr>
+        <tr><td><b>D10, D11</b></td><td>Driver L ENA, ENB</td><td>Left motors speed (PWM)</td></tr>
+      </tbody></table></div>
+      <div class="table-wrap"><table><thead><tr><th>Arduino pin</th><th>Goes to</th><th>Job</th></tr></thead><tbody>
+        <tr><td><b>D0 (RX)</b></td><td>HC-06 TXD</td><td>Receives phone commands</td></tr>
+        <tr><td><b>D1 (TX)</b></td><td>HC-06 RXD</td><td>Sends data to the phone</td></tr>
+        <tr><td><b>5V, GND</b></td><td>HC-06 VCC, GND</td><td>Powers the Bluetooth module</td></tr>
+        <tr><td><b>A0, A1</b></td><td>Front LEDs (via 220 Ω)</td><td>Front lights</td></tr>
+        <tr><td><b>A2, A3</b></td><td>Back LEDs (via 220 Ω)</td><td>Back lights</td></tr>
+        <tr><td><b>A4</b></td><td>Buzzer +</td><td>Horn</td></tr>
+        <tr><td><b>VIN, GND</b></td><td>Arduino switch, battery −</td><td>Power and common ground</td></tr>
+      </tbody></table></div>
+    </div>
+
+    <h3 class="sub" id="cl-code" style="margin-top:36px">The code</h3>
+    <div class="grid2 code-grid">
+      <div class="pane"><div class="pane-head"><span>BT_Robot_Car.ino</span><button class="btn" id="clCopy" type="button">Copy code</button></div><pre class="code" id="clCode"></pre></div>
+      <div class="explain">
+        <details open><summary>1 · Pin names</summary><p>The <code>const int</code> lines give each pin a name, like <code>L_IN1 = 8</code>. If you wire a pin differently, change only this number.</p></details>
+        <details><summary>2 · setup() runs once</summary><p>Every pin is set as an OUTPUT, and <code>Serial.begin(9600)</code> starts listening to the HC-06, which talks at 9600 baud by default.</p></details>
+        <details><summary>3 · loop() listens for letters</summary><p>The phone app sends one letter per button: F, B, L, R and so on. <code>Serial.read()</code> takes the letter and <code>switch</code> picks what to do.</p></details>
+        <details><summary>4 · drive() moves the car</summary><p><code>drive(left, right, ...)</code> sets each side to forward (1), back (−1) or stop (0). Spinning left means left side back, right side forward.</p></details>
+        <details><summary>5 · setMotor() talks to the L298N</summary><p>IN pins choose the direction: HIGH + LOW is one way, LOW + HIGH is the other. <code>analogWrite</code> on ENA/ENB sets the speed from 0 to 255.</p></details>
+        <details><summary>6 · Lights, horn and speed</summary><p>Capital letters switch things on (W, U, V), small letters switch them off. Number buttons 0–9 change <code>speedValue</code>.</p></details>
+        <div class="note"><b>Before uploading:</b> unplug the HC-06 TXD and RXD wires, upload, then plug them back in.</div>
+      </div>
+    </div>
+
+    <h3 class="sub" id="cl-sim" style="margin-top:36px">Virtual car: test the code without the hardware</h3>
+    <p class="muted-note" style="margin-bottom:12px">This runs the same logic as BT_Robot_Car.ino. Press and hold the buttons (or use the arrow keys) and watch the pins change exactly as they would on the real Arduino.</p>
+    <div class="carsim">
+      <div class="pane">
+        <div class="pane-head"><span>Test arena</span><button class="btn" id="csReset" type="button">Reset car</button></div>
+        <canvas id="csArena" aria-label="Top view of the virtual robot car in a test arena"></canvas>
+        <div class="cs-serial"><span>Serial monitor (letters from the phone):</span> <code id="csSerial">–</code></div>
+      </div>
+      <div class="cs-right">
+        <div class="cs-phone">
+          <div class="cs-bar"><span>HC-06</span><span><i></i> Connected</span></div>
+          <div class="cs-pad">
+            <button type="button" data-hold="G">G<small>fwd-left</small></button><button type="button" data-hold="F">F<small>forward</small></button><button type="button" data-hold="I">I<small>fwd-right</small></button>
+            <button type="button" data-hold="L">L<small>left</small></button><button type="button" data-cmd="S" class="stop">S<small>stop</small></button><button type="button" data-hold="R">R<small>right</small></button>
+            <button type="button" data-hold="H">H<small>back-left</small></button><button type="button" data-hold="B">B<small>back</small></button><button type="button" data-hold="J">J<small>back-right</small></button>
+          </div>
+          <div class="cs-row">
+            <button type="button" data-toggle="W" aria-pressed="false">Front lights</button>
+            <button type="button" data-toggle="U" aria-pressed="false">Back lights</button>
+            <button type="button" data-hold="V">Horn</button>
+          </div>
+          <label class="cs-speed" for="csSpeed">Speed <b id="csSpeedV">start value (200)</b><input type="range" id="csSpeed" min="0" max="10" value="7"></label>
+        </div>
+        <div class="pane">
+          <div class="pane-head"><span>Arduino pins (live)</span></div>
+          <div class="cs-pins" id="csPins"></div>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="sub" id="cl-check" style="margin-top:36px">Build checklist</h3>
+    <div class="checklist" id="clCheck"></div>
+
+    <div class="grid2" style="margin-top:22px">
+      <div class="card"><h3>Safety first</h3><ul><li>Switch both switches off before changing any wire</li><li>Never connect 5V straight to GND</li><li>Check battery + and − before connecting</li><li>Lift the car so the wheels are off the table for the first test</li><li>Ask a coach before using a new battery or charger</li></ul></div>
+      <div class="card"><h3>If something goes wrong</h3><ul><li><b>A wheel spins backwards:</b> swap that motor's two wires</li><li><b>Nothing moves:</b> ENA/ENB jumpers removed? Battery charged? Common GND?</li><li><b>Phone won't connect:</b> HC-06 light blinking? Pair again with PIN 1234 or 0000</li><li><b>Upload fails:</b> unplug HC-06 TXD and RXD</li></ul></div>
     </div>
   </div>
 </section>
@@ -1433,11 +1593,348 @@ function route(){let k=(location.hash||"#home").slice(1);if(k==="win")k="home";i
   document.querySelectorAll(".page").forEach(pg=>pg.hidden=pg.dataset.page!==k);
   document.querySelectorAll(".nav ul a").forEach(a=>{if(a.getAttribute("href")==="#"+k)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
   window.scrollTo({top:0,behavior:"instant"});
+  if(k==="circuit"&&window.__circuitShow)setTimeout(window.__circuitShow,0);
   if(k==="simulator"){if(window.__initWS&&!ws){window.__initWS();loadRun(STORE.cur);}sizeCanvas();if(ws)setTimeout(()=>Blockly.svgResize(ws),0);}
 }
 window.addEventListener("hashchange",route);route();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{setupStaticMap("heroMap");setupStaticMap("misMap");draw();});
 })();
+</script>
+<script>
+/* CarStage: animated wiring diagram for the Arduino Bluetooth Robot Car.
+   Drawing space is 1800 x 940. Car front = right side of the diagram. */
+(function(){
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const C={red:"#e53935",black:"#2a2a2a",yellow:"#f2c200",green:"#2ea043",cyan:"#18bcd4",blue:"#2f6fd0",gray:"#8a8f98",orange:"#f07c1e",brown:"#8b4a1c",olive:"#a08a1e",white:"#ffffff"};
+// ---------- pin coordinates ----------
+const AR={x:520,y:390,w:430,h:250};
+const TOP=["GND","D13","D12","D11","D10","D9","D8","D7","D6","D5","D4","D3","D2","D1","D0"];
+const BOT=["5V","GND ","GND2","VIN","A0","A1","A2","A3","A4","A5"];
+const PIN={};
+TOP.forEach((p,i)=>{PIN[p]=[560+i*22+(i>=7?16:0),406];});
+BOT.forEach((p,i)=>{PIN[p]=[600+i*22+(i>=4?42:0),624];});
+const DL={x:1170,y:60,w:240,h:170}, DR={x:1170,y:690,w:240,h:170};
+const HDR=["ENA","IN1","IN2","IN3","IN4","ENB"];
+HDR.forEach((p,i)=>{PIN["L."+p]=[1215+i*25,218];PIN["R."+p]=[1215+i*25,702];});
+[["+12V",1220],["GND",1260],["+5V",1300]].forEach(([p,x])=>{PIN["L."+p]=[x,72];PIN["R."+p]=[x,848];});
+PIN["L.OUT1"]=[1410,125];PIN["L.OUT2"]=[1410,155];PIN["L.OUT3"]=[1170,125];PIN["L.OUT4"]=[1170,155];
+PIN["R.OUT1"]=[1170,760];PIN["R.OUT2"]=[1170,790];PIN["R.OUT3"]=[1410,760];PIN["R.OUT4"]=[1410,790];
+const HC={x:430,y:765,w:220,h:72};
+[["VCC",470],["HGND",495],["TXD",520],["RXD",545]].forEach(([p,x])=>PIN[p]=[x,765]);
+// ---------- parts ----------
+const PARTS=[
+ {id:"ard",label:"Arduino Uno"},{id:"dl",label:"L298N Driver L (left motors)"},{id:"dr",label:"L298N Driver R (right motors)"},
+ {id:"mBL",label:"Back Left motor",x:1010,y:140,side:"r"},{id:"mFL",label:"Front Left motor",x:1580,y:140,side:"l"},
+ {id:"mBR",label:"Back Right motor",x:1010,y:775,side:"r"},{id:"mFR",label:"Front Right motor",x:1580,y:775,side:"l"},
+ {id:"bat",label:"9V battery"},{id:"swM",label:"Motors switch",x:370,y:860},{id:"swA",label:"Arduino switch",x:370,y:720},
+ {id:"hc",label:"HC-06 Bluetooth"},{id:"buz",label:"Buzzer"},
+ {id:"fl1",label:"Front light",x:1745,y:400,col:"#f4f7ff"},{id:"fl2",label:"Front light",x:1745,y:520,col:"#f4f7ff"},
+ {id:"bl1",label:"Back light",x:80,y:420,col:"#ff4040"},{id:"bl2",label:"Back light",x:80,y:540,col:"#ff4040"}
+];
+// ---------- wires: [step, color, points, from, to] ----------
+const P=k=>PIN[k];
+function up(k,y){const p=P(k);return [p,[p[0],y]];}
+const W=[];
+function wire(step,col,pts,from,to,dot){W.push({step,col,pts,from,to,dot});}
+// step 3: left motors
+wire(3,C.yellow,[[1070,125],P("L.OUT3")],"Back Left motor","Driver L OUT3");
+wire(3,C.green,[[1070,155],P("L.OUT4")],"Back Left motor","Driver L OUT4");
+wire(3,C.yellow,[[1520,125],P("L.OUT1")],"Front Left motor","Driver L OUT1");
+wire(3,C.green,[[1520,155],P("L.OUT2")],"Front Left motor","Driver L OUT2");
+// step 4: right motors
+wire(4,C.yellow,[[1070,760],P("R.OUT1")],"Back Right motor","Driver R OUT1");
+wire(4,C.green,[[1070,790],P("R.OUT2")],"Back Right motor","Driver R OUT2");
+wire(4,C.yellow,[[1520,760],P("R.OUT3")],"Front Right motor","Driver R OUT3");
+wire(4,C.green,[[1520,790],P("R.OUT4")],"Front Right motor","Driver R OUT4");
+// step 5: driver L control (D8-D13)
+[["D8","IN1",C.yellow,280],["D9","IN2",C.green,290],["D10","ENA",C.cyan,300],["D11","ENB",C.blue,250],["D12","IN3",C.gray,270],["D13","IN4",C.orange,260]].forEach(([a,b,col,y])=>{
+  const s=P(a),e=P("L."+b);wire(5,col,[s,[s[0],y],[e[0],y],e],"Arduino "+a,"Driver L "+b);});
+// step 6: driver R control (D2-D7)
+[["D7","IN4",C.brown,0],["D6","ENB",C.cyan,1],["D5","ENA",C.blue,2],["D4","IN3",C.orange,3],["D3","IN2",C.olive,4],["D2","IN1",C.orange,5]].forEach(([a,b,col,j])=>{
+  const s=P(a),e=P("R."+b),y=360-j*10,vx=1030+j*10,hy=690-j*10;wire(6,col,[s,[s[0],y],[vx,y],[vx,hy],[e[0],hy],e],"Arduino "+a,"Driver R "+b);});
+// step 7: motor power
+wire(7,C.red,[[262,785],[300,785],[300,860],[350,860]],"Battery +","Motors switch");
+wire(7,C.red,[[390,860],[420,860],[420,910],[1220,910],P("R.+12V")],"Motors switch","Driver R +12V");
+wire(7,C.red,[[420,880],[30,880],[30,20],[1220,20],P("L.+12V")],"Motors switch","Driver L +12V",true);
+wire(7,C.black,[[262,815],[290,815],[290,925],[1260,925],P("R.GND")],"Battery −","Driver R GND");
+wire(7,C.black,[[290,895],[45,895],[45,35],[1260,35],P("L.GND")],"Battery −","Driver L GND",true);
+// step 8: Arduino power + common ground
+wire(8,C.red,[[300,785],[300,720],[350,720]],"Battery +","Arduino switch",true);
+wire(8,C.red,[[390,720],[460,720],[460,690],[P("VIN")[0],690],P("VIN")],"Arduino switch","Arduino VIN");
+wire(8,C.black,[P("GND2"),[P("GND2")[0],710],[275,710],[275,815]],"Arduino GND","Battery − (common ground)",true);
+// step 9: HC-06
+wire(9,C.red,[P("5V"),[600,748],[470,748],P("VCC")],"Arduino 5V","HC-06 VCC");
+wire(9,C.black,[P("GND "),[622,756],[495,756],P("HGND")],"Arduino GND","HC-06 GND");
+wire(9,C.green,[P("D0"),[884,378],[960,378],[960,726],[520,726],P("TXD")],"Arduino D0 (RX)","HC-06 TXD");
+wire(9,C.blue,[P("D1"),[862,370],[972,370],[972,736],[545,736],P("RXD")],"Arduino D1 (TX)","HC-06 RXD");
+// step 10: front lights
+wire(10,C.gray,[P("A0"),[P("A0")[0],870],[1660,870],[1660,400],[1690,400]],"Arduino A0","Front light 1 resistor");
+wire(10,C.green,[P("A1"),[P("A1")[0],882],[1672,882],[1672,520],[1690,520]],"Arduino A1","Front light 2 resistor");
+wire(10,C.black,[[1775,400],[1785,400],[1785,520],[1775,520]],"Front light 1 (−)","Front light 2 (−)");
+wire(10,C.black,[[1785,400],[1785,35],[1260,35]],"Front lights (−)","Ground wire",true);
+// step 11: back lights
+wire(11,C.orange,[P("A2"),[P("A2")[0],664],[212,664],[212,420],[175,420]],"Arduino A2","Back light 1 resistor");
+wire(11,C.olive,[P("A3"),[P("A3")[0],676],[200,676],[200,540],[175,540]],"Arduino A3","Back light 2 resistor");
+wire(11,C.black,[[55,420],[45,420],[45,540],[55,540]],"Back light 1 (−)","Back light 2 (−)");
+wire(11,C.black,[[45,420],[45,240],[300,240],[300,330],[560,330],P("GND")],"Back lights (−)","Arduino GND",true);
+// step 12: buzzer
+wire(12,C.red,[P("A4"),[P("A4")[0],652],[260,652],[260,190],[185,190]],"Arduino A4","Buzzer +");
+wire(12,C.black,[[185,215],[230,215],[230,240]],"Buzzer −","Ground wire",true);
+
+// ---------- steps ----------
+const STEPS=[
+ {t:"Arduino Bluetooth Robot Car",sub:"Step-by-step build guide",focus:null,intro:"Build a 4-wheel robot car you drive from an Android phone over Bluetooth. Follow each step, check every wire, and test as you go.",tip:"Work with the battery disconnected until Step 15."},
+ {t:"Gather the parts",focus:null,intro:"Lay out every part and check it against the list before you start.",rows:[["1","Arduino Uno + USB cable"],["2","L298N motor drivers"],["4","DC gear motors + wheels"],["1","HC-06 Bluetooth module"],["2","White LEDs + 2 red LEDs"],["4","220 Ω resistors"],["1","Buzzer"],["2","Switches"],["1","Battery + clip, jumper wires, chassis"]],cols:["Qty","Part"],tip:"Use a rechargeable pack (2 × 18650, 7.4 V) instead of a 9V battery: four motors drain a 9V battery in minutes."},
+ {t:"Prepare the motor drivers",focus:[1120,20,340,880],intro:"On BOTH L298N boards, pull off the two small jumper caps on ENA and ENB. Keep the 5V jumper on.",rows:[["ENA jumper","Remove"],["ENB jumper","Remove"],["5V jumper","Keep on"]],cols:["Jumper","Action"],tip:"With the ENA/ENB jumpers on, the Arduino cannot control the speed."},
+ {t:"Connect the left motors",focus:[880,30,820,230],intro:"Screw the two wires of each left motor into the blue terminals on Driver L (the top driver)."},
+ {t:"Connect the right motors",focus:[880,670,820,230],intro:"Screw the two wires of each right motor into the blue terminals on Driver R (the bottom driver).",tip:"If a wheel later turns the wrong way, just swap that motor's two wires."},
+ {t:"Driver L control wires",focus:[500,40,960,420],intro:"Connect Arduino pins D8 to D13 to the header pins of Driver L. These control the LEFT motors."},
+ {t:"Driver R control wires",focus:[500,230,960,640],intro:"Connect Arduino pins D2 to D7 to the header pins of Driver R. These control the RIGHT motors."},
+ {t:"Power for the motors",focus:null,intro:"Battery + goes through the Motors switch to +12V on both drivers. Battery − goes to GND on both drivers.",tip:"Double-check + and −. A reversed battery can destroy the drivers."},
+ {t:"Power for the Arduino",focus:[0,560,1000,380],intro:"Battery + goes through the Arduino switch to VIN. Join Arduino GND to battery − so everything shares one ground.",tip:"You can use the round DC jack instead of VIN with a 2.1 mm plug."},
+ {t:"Bluetooth module (HC-06)",focus:[380,330,680,480],intro:"Power the HC-06 from 5V and GND. Cross the data wires: TXD to RX (D0), RXD to TX (D1).",tip:"Unplug TXD and RXD whenever you upload code, then plug them back in."},
+ {t:"Front lights",focus:[640,300,1160,620],intro:"Each white LED: long leg to a 220 Ω resistor, then to A0 or A1. Short legs go to ground.",tip:"LEDs only work one way round: the long leg (+) faces the resistor."},
+ {t:"Back lights",focus:[0,300,880,420],intro:"Each red LED: long leg to a 220 Ω resistor, then to A2 or A3. Short legs go to the Arduino GND pin."},
+ {t:"Buzzer (horn)",focus:[0,140,880,560],intro:"Buzzer + (longer leg or red wire) goes to A4. Buzzer − joins the ground wire."},
+ {t:"Upload the code",focus:null,code:true,intro:"Open BT_Robot_Car.ino in the Arduino IDE, choose Board: Arduino Uno and the right Port, then click Upload.",rows:[["1","Unplug HC-06 TXD and RXD"],["2","Connect USB and click Upload"],["3","Wait for 'Done uploading'"],["4","Unplug USB, reconnect TXD and RXD"]],cols:["#","Do this"]},
+ {t:"Pair the phone and drive",focus:null,phone:true,intro:"Switch both switches on. Pair the HC-06 in your Android Bluetooth settings (PIN 1234 or 0000), then connect from a Bluetooth RC car app.",rows:[["F / B","Forward / back"],["L / R","Spin left / right"],["G I H J","Curves"],["S","Stop"],["W w / U u","Front / back lights on/off"],["V v","Horn on/off"],["0–9, q","Speed"]],cols:["Key","Action"],tip:"HC-06 is classic Bluetooth, so it works with Android phones, not iPhones."},
+ {t:"Test and fix",focus:null,intro:"Lift the car so the wheels spin in the air, then test every button.",rows:[["A wheel spins backwards","Swap that motor's two wires"],["Car turns instead of going forward","Swap the wires on the backwards side"],["Nothing moves","Check ENA/ENB jumpers removed, battery charged, common GND"],["Phone won't connect","Check HC-06 power, pair again, PIN 1234"],["Upload fails","Unplug HC-06 TXD/RXD"]],cols:["Problem","Fix"],tip:"Change one thing at a time, then test again."}
+];
+// fill rows for wiring steps from wires
+STEPS.forEach((s,i)=>{if(!s.rows){const ws=W.filter(w=>w.step===i&&!w.dot);if(ws.length){s.cols=["From","To"];const num=x=>{const m=/Arduino [DA](\d+)/.exec(x.from);return m?+m[1]:0;};const ws2=(i===5||i===6)?ws.slice().sort((a,b)=>num(a)-num(b)):ws;s.rows=ws2.map(w=>[w.from,w.to,w.col]);}}});
+
+// ---------- drawing ----------
+function E(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function T(txt,x,y,size,parent,o){o=o||{};const e=E("text",Object.assign({x,y,"font-size":size,"font-family":"Inter, Arial, sans-serif","font-weight":o.w||600,fill:o.fill||"#1d2a24","text-anchor":o.a||"middle","dominant-baseline":"middle"},o.rot?{transform:`rotate(${o.rot} ${x} ${y})`}:{}),parent);e.textContent=txt;return e;}
+function build(svg){
+  svg.setAttribute("viewBox","0 0 1800 940");svg.innerHTML="";
+  const defs=E("defs",{},svg);
+  const f=E("filter",{id:"glow",x:"-50%",y:"-50%",width:"200%",height:"200%"},defs);E("feGaussianBlur",{stdDeviation:"6",result:"b"},f);const m=E("feMerge",{},f);E("feMergeNode",{in:"b"},m);E("feMergeNode",{in:"SourceGraphic"},m);
+  E("rect",{x:-2000,y:-2000,width:6000,height:5000,fill:"#f4f6f2"},svg);
+  const grid=E("g",{opacity:.5},svg);for(let x=0;x<=1800;x+=50)E("line",{x1:x,y1:0,x2:x,y2:940,stroke:"#e3e8df","stroke-width":1},grid);for(let y=0;y<=940;y+=50)E("line",{x1:0,y1:y,x2:1800,y2:y,stroke:"#e3e8df","stroke-width":1},grid);
+  const gParts=E("g",{id:"parts"},svg), gWires=E("g",{id:"wires"},svg), gHi=E("g",{id:"hi"},svg), gTop=E("g",{id:"top"},svg);
+  // Arduino
+  const a=E("g",{"data-part":"ard"},gParts);
+  E("rect",{x:AR.x+6,y:AR.y+8,width:AR.w,height:AR.h,rx:16,fill:"rgba(0,0,0,.15)"},a);
+  E("rect",{x:AR.x,y:AR.y,width:AR.w,height:AR.h,rx:16,fill:"#1a7fa0",stroke:"#0f5a72","stroke-width":3},a);
+  E("rect",{x:AR.x-18,y:AR.y+40,width:60,height:50,rx:4,fill:"#b9c0c7",stroke:"#7a828a"},a);E("rect",{x:AR.x-14,y:AR.y+150,width:50,height:56,rx:6,fill:"#222"},a);
+  T("ARDUINO",AR.x+225,AR.y+120,30,a,{fill:"#fff",w:800});T("UNO",AR.x+225,AR.y+148,18,a,{fill:"#cfe9f2",w:700});
+  E("rect",{x:548,y:396,width:350,height:20,rx:3,fill:"#20262b"},a);E("rect",{x:588,y:614,width:290,height:20,rx:3,fill:"#20262b"},a);
+  TOP.forEach(p=>{const [x,y]=PIN[p];E("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#555",stroke:"#999"},a);T(p,x,y+30,12,a,{fill:"#fff",rot:-90,a:"middle",w:700});});
+  BOT.forEach(p=>{const [x,y]=PIN[p];E("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#555",stroke:"#999"},a);T(p==="GND2"?"GND":p.trim(),x,y-30,12,a,{fill:"#fff",rot:-90,w:700});});
+  T("DIGITAL PINS",772,465,13,a,{fill:"#cfe9f2"});T("POWER",633,566,12,a,{fill:"#cfe9f2"});T("ANALOG IN",784,566,12,a,{fill:"#cfe9f2"});
+  // drivers
+  [["dl",DL,"L","Driver L · left motors",false],["dr",DR,"R","Driver R · right motors",true]].forEach(([id,D,k,lab,hdrTop])=>{
+    const g=E("g",{"data-part":id},gParts);
+    E("rect",{x:D.x+6,y:D.y+8,width:D.w,height:D.h,rx:10,fill:"rgba(0,0,0,.15)"},g);
+    E("rect",{x:D.x,y:D.y,width:D.w,height:D.h,rx:10,fill:"#c62828",stroke:"#8e1c1c","stroke-width":3},g);
+    E("rect",{x:D.x+60,y:D.y+46,width:120,height:78,rx:6,fill:"#222"},g);T("L298N",D.x+120,D.y+72,16,g,{fill:"#bbb",w:700});T("DRIVER "+k,D.x+120,D.y+100,20,g,{fill:"#fff",w:800});
+    E("rect",{x:1200,y:k==="L"?D.y+2:D.y+D.h-28,width:120,height:26,rx:4,fill:"#3b7dd8"},g);
+    ["+12V","GND","+5V"].forEach(p=>{const [x,y]=PIN[k+"."+p];E("circle",{cx:x,cy:y,r:7,fill:"#ccc",stroke:"#555"},g);T(p,x,k==="L"?y+26:y-26,12,g,{fill:"#fff",w:800});});
+    // outputs
+    [["OUT1","OUT2"],["OUT3","OUT4"]].forEach(pair=>{const p1=PIN[k+"."+pair[0]],p2=PIN[k+"."+pair[1]];E("rect",{x:p1[0]-12,y:p1[1]-14,width:24,height:58,rx:4,fill:"#3b7dd8"},g);
+      pair.forEach(q=>{const [x,y]=PIN[k+"."+q];E("circle",{cx:x,cy:y,r:7,fill:"#ccc",stroke:"#555"},g);T(q,x+(x>D.x+100?-42:42),y,11,g,{fill:"#fff",w:700});});});
+    // header
+    HDR.forEach(p=>{const [x,y]=PIN[k+"."+p];E("rect",{x:x-8,y:y-8,width:16,height:16,fill:"#1f7a2e",stroke:"#0d4a19"},g);T(p,x,k==="L"?y-26:y+26,11,g,{fill:"#fff",rot:-90,w:800});});
+    // jumpers
+    ["ENA","ENB"].forEach(p=>{const [x,y]=PIN[k+"."+p];const j=E("rect",{x:x-9,y:y-14,width:18,height:28,rx:3,fill:"#222","data-jumper":"1"},g);});
+  });
+  // motors
+  PARTS.filter(p=>p.id[0]==="m").forEach(p=>{const g=E("g",{"data-part":p.id},gParts);const dir=p.side==="r"?1:-1;
+    E("rect",{x:p.x-60+5,y:p.y-35+6,width:120,height:70,rx:10,fill:"rgba(0,0,0,.15)"},g);
+    E("rect",{x:p.x-60,y:p.y-35,width:120,height:70,rx:10,fill:"#9aa0a6",stroke:"#5f656b","stroke-width":3},g);
+    E("rect",{x:p.x+(dir>0?30:-60),y:p.y-35,width:30,height:70,rx:6,fill:"#ffd21f",stroke:"#b38f00","stroke-width":2},g);
+    E("rect",{x:p.x+(dir>0?-95:65),y:p.y-48,width:30,height:96,rx:8,fill:"#333"},g);
+    E("circle",{cx:p.x+dir*60,cy:p.y-15,r:5,fill:"#b87333"},g);E("circle",{cx:p.x+dir*60,cy:p.y+15,r:5,fill:"#b87333"},g);
+    T(p.label,p.x,p.y+(p.y<400?-52:56),15,g,{w:700});});
+  // battery
+  const b=E("g",{"data-part":"bat"},gParts);E("rect",{x:86,y:756,width:180,height:90,rx:8,fill:"#2b2b2b"},b);E("rect",{x:86,y:756,width:70,height:90,rx:8,fill:"#c8813a"},b);
+  E("rect",{x:262,y:776,width:12,height:16,fill:"#bbb"},b);E("rect",{x:262,y:808,width:12,height:14,fill:"#bbb"},b);T("+",290,775,16,b,{fill:C.red,w:800});T("−",250,830,18,b,{fill:"#fff",w:800});
+  T("BATTERY",205,800,16,b,{fill:"#fff",w:800});T("7.4–9 V",205,822,12,b,{fill:"#ddd"});
+  // switches
+  PARTS.filter(p=>p.id.startsWith("sw")).forEach(p=>{const g=E("g",{"data-part":p.id},gParts);E("rect",{x:p.x-22,y:p.y-18,width:44,height:36,rx:6,fill:"#222"},g);E("rect",{x:p.x-14,y:p.y-12,width:28,height:24,rx:4,fill:"#d32f2f"},g);
+    E("circle",{cx:p.x-20,cy:p.y,r:5,fill:"#bbb"},g);E("circle",{cx:p.x+20,cy:p.y,r:5,fill:"#bbb"},g);T(p.label,p.x,p.y+(p.id==="swM"?-30:-30),12,g,{w:700});});
+  // HC-06
+  const h=E("g",{"data-part":"hc"},gParts);E("rect",{x:HC.x,y:HC.y,width:HC.w,height:HC.h,rx:6,fill:"#1c6e3a",stroke:"#0f4424","stroke-width":2},h);
+  E("path",{d:`M${HC.x+12} ${HC.y+20} h20 v30 h10 v-30 h10 v30 h10 v-30`,stroke:"#ffd54f","stroke-width":3,fill:"none"},h);T("HC-06",HC.x+170,HC.y+40,18,h,{fill:"#fff",w:800});
+  [["VCC","VCC"],["HGND","GND"],["TXD","TXD"],["RXD","RXD"]].forEach(([k,l])=>{const [x,y]=PIN[k];E("rect",{x:x-6,y:y-6,width:12,height:12,fill:"#ccc",stroke:"#555"},h);T(l,x,y+22,10,h,{fill:"#fff",w:800,rot:-90});});
+  // buzzer
+  const z=E("g",{"data-part":"buz"},gParts);E("circle",{cx:130,cy:202,r:45,fill:"#222"},z);E("circle",{cx:130,cy:202,r:10,fill:"#eee"},z);
+  E("circle",{cx:185,cy:190,r:5,fill:C.red},z);E("circle",{cx:185,cy:215,r:5,fill:"#555"},z);T("Buzzer",130,140,15,z,{w:700});T("+",200,178,13,z,{fill:C.red,w:800});
+  // LEDs with resistors
+  PARTS.filter(p=>p.id[1]==="l"&&p.col).forEach(p=>{const g=E("g",{"data-part":p.id},gParts);const front=p.id[0]==="f";
+    const rx=front?1695:130;E("rect",{x:rx,y:p.y-7,width:45,height:14,rx:6,fill:"#e8d3a8",stroke:"#a68a5a"},g);
+    [rx+10,rx+18,rx+26].forEach((x,i)=>E("rect",{x,y:p.y-7,width:4,height:14,fill:["#d32f2f","#d32f2f","#6d3b1e"][i]},g));
+    T("220 Ω",rx+22,p.y-18,11,g,{w:700});
+    const lx=front?1755:80;E("circle",{cx:lx,cy:p.y,r:18,fill:p.col,stroke:"#999","stroke-width":2,"data-led":"1"},g);
+    T(p.label,lx,p.y+34,12,g,{w:700});
+    E("line",{x1:front?1740:95,y1:p.y,x2:front?1737:105,y2:p.y,stroke:"#999","stroke-width":3},g);});
+  // wires
+  W.forEach((w,i)=>{const g=E("g",{"data-wire":i},gWires);const d="M"+w.pts.map(p=>p.join(" ")).join(" L");
+    E("path",{d,fill:"none",stroke:"rgba(0,0,0,.25)","stroke-width":10,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+    const pth=E("path",{d,fill:"none",stroke:w.col,"stroke-width":6,"stroke-linejoin":"round","stroke-linecap":"round"},g);
+    w.el=g;w.path=pth;w.len=w.pts.reduce((s,p,j)=>j?s+Math.hypot(p[0]-w.pts[j-1][0],p[1]-w.pts[j-1][1]):0,0);
+    g.querySelectorAll("path").forEach(p=>{p.setAttribute("stroke-dasharray",w.len+" "+w.len);});
+    const e0=w.pts[0],e1=w.pts[w.pts.length-1];
+    if(w.dot){E("circle",{cx:e0[0],cy:e0[1],r:7,fill:w.col,stroke:"#fff","stroke-width":2},g);}
+    E("circle",{cx:e1[0],cy:e1[1],r:6,fill:w.col,stroke:"#fff","stroke-width":2,"data-end":"1"},g);});
+  svg.__gHi=gHi;svg.__gTop=gTop;
+}
+const ease=t=>t<0?0:t>1?1:t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+function focusBox(step){const f=STEPS[step]&&STEPS[step].focus;return f||[-10,-10,1820,960];}
+function fit(b,aspect){let [x,y,w,h]=b;const cx=x+w/2,cy=y+h/2;if(w/h<aspect)w=h*aspect;else h=w/aspect;return [cx-w/2,cy-h/2,w,h];}
+// show(svg, step, camT 0..1, wireT 0..1, aspect)
+function show(svg,step,camT,wireT,aspect){
+  const from=fit(focusBox(Math.max(0,step-1)),aspect),to=fit(focusBox(step),aspect),k=ease(camT);
+  const vb=from.map((v,i)=>v+(to[i]-v)*k);svg.setAttribute("viewBox",vb.map(v=>v.toFixed(1)).join(" "));
+  const cur=W.filter(w=>w.step===step);
+  W.forEach(w=>{let p=0;if(w.step<step)p=1;else if(w.step===step){const n=cur.length,i=cur.indexOf(w);const st=i/n*0.75,len=0.25+0.75/n;p=Math.max(0,Math.min(1,(wireT-st)/len));}
+    w.el.style.display=p>0?"":"none";w.el.querySelectorAll("path").forEach(pp=>pp.setAttribute("stroke-dashoffset",(w.len*(1-p)).toFixed(1)));
+    const end=w.el.querySelector("[data-end]");if(end)end.style.opacity=p>=1?1:0;
+    w.el.style.opacity=(w.step<step&&step>=3&&step<=12)?0.45:1;});
+  // jumpers
+  svg.querySelectorAll("[data-jumper]").forEach(j=>{const o=step<2?1:step===2?1-ease(wireT):0;j.style.opacity=o;j.setAttribute("transform",`translate(0 ${step===2?-40*ease(wireT):0})`);});
+  // highlights
+  const hi=svg.__gHi;hi.innerHTML="";
+  if(step===2){["L.ENA","L.ENB","R.ENA","R.ENB"].forEach(k=>{const [x,y]=PIN[k];E("circle",{cx:x,cy:y,r:20,fill:"none",stroke:"#2fd3a7","stroke-width":5,filter:"url(#glow)"},hi);});}
+  cur.filter(w=>!w.dot).forEach(w=>{[w.pts[0],w.pts[w.pts.length-1]].forEach(p=>E("circle",{cx:p[0],cy:p[1],r:14,fill:"none",stroke:"#2fd3a7","stroke-width":4,opacity:Math.min(1,wireT*3),filter:"url(#glow)"},hi));});
+  // LEDs glow in final steps
+  svg.querySelectorAll("[data-led]").forEach(l=>{l.setAttribute("filter",step>=14?"url(#glow)":"");});
+}
+window.CarStage={STEPS,W,C,build,show,PIN};
+})();
+
+</script>
+<script>
+/* ======================= CIRCUIT LAB ======================= */
+(function(){
+"use strict";
+if(!window.CarStage||!document.getElementById("clStage"))return;
+const INO="/*\n  Arduino Bluetooth Robot Car  (4 motors, 2 x L298N, HC-06)\n  Ambassador International Academy - FLL BIOGLOW Innovation Team\n\n  Wiring (matches the build guide):\n    Driver L (left motors)  : ENA=D10  IN1=D8  IN2=D9  IN3=D12  IN4=D13  ENB=D11\n    Driver R (right motors) : ENA=D5   IN1=D2  IN2=D3  IN3=D4   IN4=D7   ENB=D6\n    HC-06 Bluetooth         : TXD -> D0 (RX),  RXD -> D1 (TX),  VCC -> 5V,  GND -> GND\n    Front lights (white)    : A0, A1   (each through a 220 ohm resistor)\n    Back lights  (red)      : A2, A3   (each through a 220 ohm resistor)\n    Buzzer (+)              : A4\n\n  IMPORTANT: unplug the HC-06 TXD and RXD wires before uploading,\n             then plug them back in. They share the USB upload pins.\n\n  Phone app commands (Android \"Arduino Bluetooth RC Car\" style apps):\n    F forward   B back   L left   R right   S stop\n    G forward-left   I forward-right   H back-left   J back-right\n    W / w  front lights on / off      U / u  back lights on / off\n    V / v  horn on / off              0-9, q  speed (0 = slowest, q = full)\n*/\n\n// ---------- pins ----------\nconst int FRONT_LIGHT_1 = A0;\nconst int FRONT_LIGHT_2 = A1;\nconst int BACK_LIGHT_1  = A2;\nconst int BACK_LIGHT_2  = A3;\nconst int HORN          = A4;\n\n// Driver L: left side motors\nconst int L_ENA = 10;  // speed, Front Left motor  (OUT1/OUT2)\nconst int L_IN1 = 8;\nconst int L_IN2 = 9;\nconst int L_ENB = 11;  // speed, Back Left motor   (OUT3/OUT4)\nconst int L_IN3 = 12;\nconst int L_IN4 = 13;\n\n// Driver R: right side motors\nconst int R_ENA = 5;   // speed, Back Right motor  (OUT1/OUT2)\nconst int R_IN1 = 2;\nconst int R_IN2 = 3;\nconst int R_ENB = 6;   // speed, Front Right motor (OUT3/OUT4)\nconst int R_IN3 = 4;\nconst int R_IN4 = 7;\n\nint speedValue = 200;  // 0-255; changed by the 0-9 and q buttons\nchar command;\n\nvoid setup() {\n  int outputs[] = {FRONT_LIGHT_1, FRONT_LIGHT_2, BACK_LIGHT_1, BACK_LIGHT_2, HORN,\n                   L_ENA, L_IN1, L_IN2, L_ENB, L_IN3, L_IN4,\n                   R_ENA, R_IN1, R_IN2, R_ENB, R_IN3, R_IN4};\n  for (int i = 0; i < 17; i++) {\n    pinMode(outputs[i], OUTPUT);\n  }\n  Serial.begin(9600);   // HC-06 default speed\n  stopCar();\n}\n\nvoid loop() {\n  if (Serial.available() > 0) {\n    command = Serial.read();\n    switch (command) {\n      case 'F': drive( 1,  1, 1.0, 1.0); break;   // forward\n      case 'B': drive(-1, -1, 1.0, 1.0); break;   // back\n      case 'L': drive(-1,  1, 1.0, 1.0); break;   // spin left\n      case 'R': drive( 1, -1, 1.0, 1.0); break;   // spin right\n      case 'G': drive( 1,  1, 0.3, 1.0); break;   // forward-left\n      case 'I': drive( 1,  1, 1.0, 0.3); break;   // forward-right\n      case 'H': drive(-1, -1, 0.3, 1.0); break;   // back-left\n      case 'J': drive(-1, -1, 1.0, 0.3); break;   // back-right\n      case 'S': stopCar(); break;\n      case 'W': setFrontLights(HIGH); break;\n      case 'w': setFrontLights(LOW);  break;\n      case 'U': setBackLights(HIGH);  break;\n      case 'u': setBackLights(LOW);   break;\n      case 'V': digitalWrite(HORN, HIGH); break;\n      case 'v': digitalWrite(HORN, LOW);  break;\n      case 'q': speedValue = 255; break;\n      default:\n        if (command >= '0' && command <= '9') {\n          // '0' -> 100 (slow), '9' -> 245 (fast)\n          speedValue = map(command - '0', 0, 9, 100, 245);\n        }\n        break;\n    }\n  }\n}\n\n// direction: 1 = forward, -1 = back, 0 = stop\n// leftScale / rightScale: 1.0 = full speedValue, 0.3 = slower side for curves\nvoid drive(int leftDir, int rightDir, float leftScale, float rightScale) {\n  int leftSpeed  = speedValue * leftScale;\n  int rightSpeed = speedValue * rightScale;\n  setMotor(L_IN1, L_IN2, L_ENA, leftDir,  leftSpeed);   // Front Left\n  setMotor(L_IN3, L_IN4, L_ENB, leftDir,  leftSpeed);   // Back Left\n  setMotor(R_IN1, R_IN2, R_ENA, rightDir, rightSpeed);  // Back Right\n  setMotor(R_IN3, R_IN4, R_ENB, rightDir, rightSpeed);  // Front Right\n}\n\nvoid setMotor(int inA, int inB, int enable, int dir, int spd) {\n  if (dir == 1)       { digitalWrite(inA, HIGH); digitalWrite(inB, LOW);  }\n  else if (dir == -1) { digitalWrite(inA, LOW);  digitalWrite(inB, HIGH); }\n  else                { digitalWrite(inA, LOW);  digitalWrite(inB, LOW);  }\n  analogWrite(enable, dir == 0 ? 0 : spd);\n}\n\nvoid stopCar() {\n  drive(0, 0, 0, 0);\n}\n\nvoid setFrontLights(int state) {\n  digitalWrite(FRONT_LIGHT_1, state);\n  digitalWrite(FRONT_LIGHT_2, state);\n}\n\nvoid setBackLights(int state) {\n  digitalWrite(BACK_LIGHT_1, state);\n  digitalWrite(BACK_LIGHT_2, state);\n}\n";
+const ST=CarStage.STEPS;
+const $=id=>document.getElementById(id);
+/* ---- tabs: smooth jump ---- */
+document.querySelectorAll(".lab-tabs [data-jump]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const t=$(a.dataset.jump);if(t)t.scrollIntoView({behavior:"smooth",block:"start"});
+  document.querySelectorAll(".lab-tabs .chip").forEach(c=>c.setAttribute("aria-pressed",c===a?"true":"false"));}));
+/* ---- step viewer ---- */
+const svg=$("clStage");CarStage.build(svg);
+let step=0,anim=null;
+const dots=$("clDots");ST.forEach((s,i)=>{const b=document.createElement("button");b.type="button";b.title=i?`Step ${i}: ${s.t}`:"Start";b.setAttribute("aria-label",b.title);b.onclick=()=>go(i);dots.appendChild(b);});
+function aspect(){const r=svg.getBoundingClientRect();return r.width&&r.height?r.width/r.height:1.5;}
+function go(i){step=Math.max(0,Math.min(ST.length-1,i));const s=ST[step];
+  $("clNum").textContent=step?`Step ${step} of ${ST.length-1}`:"Overview";
+  $("clTitle").textContent=s.t;$("clIntro").textContent=s.intro;
+  let h="";if(s.rows){const hc=s.rows.some(r=>r[2]);h=`<div class="table-wrap"><table><thead><tr>${hc?"<th></th>":""}<th>${s.cols[0]}</th><th>${s.cols[1]}</th></tr></thead><tbody>`+s.rows.map(r=>`<tr>${hc?`<td style="width:18px"><i class="sw" style="background:${r[2]}"></i></td>`:""}<td>${r[0]}</td><td>${r[1]}</td></tr>`).join("")+"</tbody></table></div>";}
+  $("clTable").innerHTML=h;const tip=$("clTip");tip.hidden=!s.tip;tip.innerHTML=s.tip?"<b>Tip:</b> "+s.tip:"";
+  [...dots.children].forEach((d,j)=>{d.classList.toggle("on",j<=step);d.setAttribute("aria-current",j===step?"step":"false");});
+  $("clPrev").disabled=step===0;$("clNext").disabled=step===ST.length-1;play();}
+function play(){cancelAnimationFrame(anim);const t0=performance.now();const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const n=CarStage.W.filter(w=>w.step===step).length,dur=Math.max(1.2,Math.min(3.6,n*0.5));
+  (function f(now){const t=reduce?99:(now-t0)/1000;CarStage.show(svg,step,Math.min(1,t/0.8),step===2?Math.min(1,Math.max(0,(t-0.8)/1.4)):Math.min(1,Math.max(0,(t-0.6)/dur)),aspect());if(t<dur+1.2)anim=requestAnimationFrame(f);})(t0);}
+$("clPrev").onclick=()=>go(step-1);$("clNext").onclick=()=>go(step+1);$("clReplay").onclick=play;
+window.addEventListener("resize",()=>CarStage.show(svg,step,1,1,aspect()));
+/* ---- code ---- */
+$("clCode").textContent=INO;
+$("clCopy").onclick=()=>{const done=()=>{$("clCopy").textContent="Copied";setTimeout(()=>$("clCopy").textContent="Copy code",1600);};
+  try{navigator.clipboard.writeText(INO).then(done,()=>selectCode());}catch(e){selectCode();}};
+function selectCode(){const r=document.createRange();r.selectNodeContents($("clCode"));const s=getSelection();s.removeAllRanges();s.addRange(r);$("clCopy").textContent="Press Ctrl+C";}
+/* ---- checklist ---- */
+const CK=["Removed ENA and ENB jumpers on both drivers","Left motors in Driver L terminals","Right motors in Driver R terminals","D8–D13 to Driver L header","D2–D7 to Driver R header","Battery → Motors switch → both +12V","Battery − → both driver GND","Battery → Arduino switch → VIN","Arduino GND joined to battery −","HC-06: 5V, GND, TXD→D0, RXD→D1","Front LEDs + resistors → A0, A1","Back LEDs + resistors → A2, A3","Buzzer → A4 and GND","Code uploaded (HC-06 data wires unplugged)","Phone paired and every button tested"];
+const KEY="bioglow-car-check";let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{};}catch(e){}
+const ck=$("clCheck");CK.forEach((t,i)=>{const id="ck"+i;const l=document.createElement("label");l.innerHTML=`<input type="checkbox" id="${id}" ${done[i]?"checked":""}> <span>${t}</span>`;
+  l.querySelector("input").onchange=e=>{done[i]=e.target.checked;try{localStorage.setItem(KEY,JSON.stringify(done));}catch(err){}};ck.appendChild(l);});
+/* ---- virtual car: JS port of BT_Robot_Car.ino ---- */
+const pins={};const HIGH=1,LOW=0;
+const A0="A0",A1="A1",A2="A2",A3="A3",A4="A4";
+function digitalWrite(p,v){pins[p]=v;} function analogWrite(p,v){pins[p]=Math.round(v);}
+const L_ENA=10,L_IN1=8,L_IN2=9,L_ENB=11,L_IN3=12,L_IN4=13,R_ENA=5,R_IN1=2,R_IN2=3,R_ENB=6,R_IN3=4,R_IN4=7;
+let speedValue=200;
+function setMotor(a,b,en,dir,spd){if(dir===1){digitalWrite(a,HIGH);digitalWrite(b,LOW);}else if(dir===-1){digitalWrite(a,LOW);digitalWrite(b,HIGH);}else{digitalWrite(a,LOW);digitalWrite(b,LOW);}analogWrite(en,dir===0?0:spd);}
+function drive(l,r,ls,rs){const lsp=Math.floor(speedValue*ls),rsp=Math.floor(speedValue*rs);setMotor(L_IN1,L_IN2,L_ENA,l,lsp);setMotor(L_IN3,L_IN4,L_ENB,l,lsp);setMotor(R_IN1,R_IN2,R_ENA,r,rsp);setMotor(R_IN3,R_IN4,R_ENB,r,rsp);}
+function stopCar(){drive(0,0,0,0);}
+function lights(a,b,v){digitalWrite(a,v);digitalWrite(b,v);}
+function handle(c){switch(c){
+  case"F":drive(1,1,1,1);break;case"B":drive(-1,-1,1,1);break;case"L":drive(-1,1,1,1);break;case"R":drive(1,-1,1,1);break;
+  case"G":drive(1,1,0.3,1);break;case"I":drive(1,1,1,0.3);break;case"H":drive(-1,-1,0.3,1);break;case"J":drive(-1,-1,1,0.3);break;
+  case"S":stopCar();break;case"W":lights(A0,A1,HIGH);break;case"w":lights(A0,A1,LOW);break;case"U":lights(A2,A3,HIGH);break;case"u":lights(A2,A3,LOW);break;
+  case"V":digitalWrite(A4,HIGH);break;case"v":digitalWrite(A4,LOW);break;case"q":speedValue=255;break;
+  default:if(c>="0"&&c<="9")speedValue=Math.floor((+c)*(245-100)/9+100);}
+  serial(c);renderPins();horn();}
+[A0,A1,A2,A3,A4].forEach(p=>pins[p]=0);stopCar();
+// motor direction read back from the pins, like the L298N does
+function motor(a,b,en){const d=pins[a]&&!pins[b]?1:!pins[a]&&pins[b]?-1:0;return d*(pins[en]||0)/255;}
+/* serial monitor */
+let log=[];function serial(c){log.push(c);if(log.length>28)log.shift();$("csSerial").textContent=log.join(" ");}
+/* pins table */
+const PINROWS=[["D2","Driver R IN1"],["D3","Driver R IN2"],["D4","Driver R IN3"],["D5","Driver R ENA (speed)"],["D6","Driver R ENB (speed)"],["D7","Driver R IN4"],["D8","Driver L IN1"],["D9","Driver L IN2"],["D10","Driver L ENA (speed)"],["D11","Driver L ENB (speed)"],["D12","Driver L IN3"],["D13","Driver L IN4"],["A0","Front light 1"],["A1","Front light 2"],["A2","Back light 1"],["A3","Back light 2"],["A4","Horn"]];
+const pinEls={};const pt=$("csPins");PINROWS.forEach(([p,lab])=>{const d=document.createElement("div");d.className="pin";d.innerHTML=`<b>${p}</b><span>${lab}</span><em></em>`;pt.appendChild(d);pinEls[p]=d;});
+const PWM=new Set(["D5","D6","D10","D11"]);
+function renderPins(){PINROWS.forEach(([p])=>{const key=p[0]==="D"?+p.slice(1):p;const v=pins[key]||0;const e=pinEls[p];const em=e.querySelector("em");
+  if(PWM.has(p)){em.textContent=v?`PWM ${v}`:"0";e.classList.toggle("hi",v>0);}else{em.textContent=v?"HIGH":"LOW";e.classList.toggle("hi",!!v);}});}
+renderPins();
+/* horn sound */
+let ac=null,osc=null;function horn(){const on=!!pins[A4];try{if(on&&!osc){ac=ac||new (window.AudioContext||window.webkitAudioContext)();osc=ac.createOscillator();const g=ac.createGain();g.gain.value=0.06;osc.type="square";osc.frequency.value=440;osc.connect(g).connect(ac.destination);osc.start();}
+  if(!on&&osc){osc.stop();osc=null;}}catch(e){}}
+/* controls */
+const press=c=>handle(c);
+document.querySelectorAll(".cs-phone [data-hold]").forEach(b=>{const c=b.dataset.hold;const up=c==="V"?"v":"S";
+  const down=e=>{e.preventDefault();b.classList.add("down");try{b.setPointerCapture(e.pointerId);}catch(err){}press(c);};
+  const rel=()=>{if(!b.classList.contains("down"))return;b.classList.remove("down");press(up);};
+  b.addEventListener("pointerdown",down);b.addEventListener("pointerup",rel);b.addEventListener("pointercancel",rel);
+  b.addEventListener("keydown",e=>{if((e.key===" "||e.key==="Enter")&&!e.repeat){e.preventDefault();b.classList.add("down");press(c);}});
+  b.addEventListener("keyup",e=>{if(e.key===" "||e.key==="Enter")rel();});});
+document.querySelectorAll(".cs-phone [data-cmd]").forEach(b=>b.onclick=()=>press(b.dataset.cmd));
+document.querySelectorAll(".cs-phone [data-toggle]").forEach(b=>b.onclick=()=>{const on=b.getAttribute("aria-pressed")!=="true";b.setAttribute("aria-pressed",on);press(on?b.dataset.toggle:b.dataset.toggle.toLowerCase());});
+const sp=$("csSpeed");sp.oninput=()=>{const v=+sp.value;const c=v===10?"q":String(v);press(c);$("csSpeedV").textContent=`"${c}" → PWM ${speedValue}`;};
+// keyboard: arrows (when the simulator is on screen)
+const keys={};function keyCmd(){const u=keys.ArrowUp,d=keys.ArrowDown,l=keys.ArrowLeft,r=keys.ArrowRight;
+  return u&&l?"G":u&&r?"I":d&&l?"H":d&&r?"J":u?"F":d?"B":l?"L":r?"R":"S";}
+let lastKey="S";function onKey(e){if(location.hash!=="#circuit")return;if(!e.key.startsWith("Arrow"))return;const t=e.target;if(t&&/INPUT|TEXTAREA|SELECT/.test(t.tagName)&&t.type!=="range")return;
+  const r=$("csArena").getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;e.preventDefault();keys[e.key]=e.type==="keydown";const c=keyCmd();if(c!==lastKey){lastKey=c;press(c);}}
+addEventListener("keydown",onKey);addEventListener("keyup",onKey);
+/* arena physics + drawing */
+const cv=$("csArena"),cx=cv.getContext("2d");const AW=1000,AH=600;
+const car={x:180,y:300,h:0};const cones=[[420,170],[420,430],[640,300],[820,160],[820,440]];
+$("csReset").onclick=()=>{Object.assign(car,{x:180,y:300,h:0});trail.length=0;};
+const trail=[];
+function size(){const w=cv.parentElement.clientWidth||600,dpr=devicePixelRatio||1;cv.width=Math.round(w*dpr);cv.height=Math.round(w*AH/AW*dpr);cv.style.height=(w*AH/AW)+"px";}
+addEventListener("resize",size);size();
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(location.hash==="#circuit"){
+  if(!cv.width||cv.clientWidth&&Math.abs(cv.width-cv.clientWidth*(devicePixelRatio||1))>2)size();
+  const fl=motor(L_IN1,L_IN2,L_ENA),bl=motor(L_IN3,L_IN4,L_ENB),br=motor(R_IN1,R_IN2,R_ENA),fr=motor(R_IN3,R_IN4,R_ENB);
+  const L=(fl+bl)/2,R=(fr+br)/2,MAX=260,TRACK=90;const v=(L+R)/2*MAX,w=(L-R)*MAX/TRACK;
+  car.h+=w*dt;car.x+=Math.cos(car.h)*v*dt;car.y+=Math.sin(car.h)*v*dt;car.x=Math.max(50,Math.min(AW-50,car.x));car.y=Math.max(50,Math.min(AH-50,car.y));
+  if(v||w){const lp=trail[trail.length-1];if(!lp||Math.hypot(lp[0]-car.x,lp[1]-car.y)>6){trail.push([car.x,car.y]);if(trail.length>600)trail.shift();}}
+  draw([fl,bl,br,fr]);}
+  requestAnimationFrame(frame);}
+function draw(m){const s=cv.width/AW;cx.setTransform(s,0,0,s,0,0);
+  cx.fillStyle="#dfe6dc";cx.fillRect(0,0,AW,AH);cx.strokeStyle="rgba(0,0,0,.06)";cx.lineWidth=1;for(let x=0;x<AW;x+=50){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,AH);cx.stroke();}for(let y=0;y<AH;y+=50){cx.beginPath();cx.moveTo(0,y);cx.lineTo(AW,y);cx.stroke();}
+  cx.strokeStyle="#5a6b5f";cx.lineWidth=12;cx.strokeRect(6,6,AW-12,AH-12);
+  cx.fillStyle="#fff";cx.font="700 16px Inter, sans-serif";cx.fillText("START",140,250);cx.strokeStyle="#fff";cx.lineWidth=3;cx.setLineDash([10,8]);cx.strokeRect(110,240,140,120);cx.setLineDash([]);
+  cones.forEach(([x,y])=>{cx.fillStyle="#f07c1e";cx.beginPath();cx.moveTo(x,y-18);cx.lineTo(x+14,y+14);cx.lineTo(x-14,y+14);cx.closePath();cx.fill();cx.fillStyle="#fff";cx.fillRect(x-8,y-2,16,5);});
+  if(trail.length>1){cx.strokeStyle="rgba(14,143,115,.5)";cx.lineWidth=4;cx.beginPath();cx.moveTo(trail[0][0],trail[0][1]);trail.forEach(p=>cx.lineTo(p[0],p[1]));cx.stroke();}
+  cx.save();cx.translate(car.x,car.y);cx.rotate(car.h);
+  if(pins.A0||pins.A1){const g=cx.createRadialGradient(70,0,5,130,0,110);g.addColorStop(0,"rgba(255,250,200,.8)");g.addColorStop(1,"rgba(255,250,200,0)");cx.fillStyle=g;cx.beginPath();cx.moveTo(60,-30);cx.lineTo(200,-90);cx.lineTo(200,90);cx.lineTo(60,30);cx.closePath();cx.fill();}
+  // body
+  cx.fillStyle="rgba(0,0,0,.2)";cx.fillRect(-58,-38,124,84);
+  cx.fillStyle="#1a7fa0";cx.fillRect(-62,-42,124,84);cx.fillStyle="#c62828";cx.fillRect(-40,-34,34,26);cx.fillRect(-40,8,34,26);cx.fillStyle="#1c6e3a";cx.fillRect(10,-12,30,24);
+  // wheels: FL(top-front), BL(top-back), BR(bottom-back), FR(bottom-front); car faces +x, left side = -y
+  [[38,-50,m[0]],[-38,-50,m[1]],[-38,50,m[2]],[38,50,m[3]]].forEach(([x,y,v])=>{cx.fillStyle="#222";cx.fillRect(x-20,y-9,40,18);
+    if(v){cx.fillStyle=v>0?"#2fd3a7":"#ff6b6b";cx.beginPath();const d=Math.sign(v);cx.moveTo(x+d*16,y);cx.lineTo(x-d*6,y-7);cx.lineTo(x-d*6,y+7);cx.closePath();cx.fill();}});
+  // lights
+  [[62,-28,pins.A0],[62,28,pins.A1]].forEach(([x,y,on])=>{cx.fillStyle=on?"#fffbe0":"#9aa";cx.beginPath();cx.arc(x,y,7,0,7);cx.fill();});
+  [[-62,-28,pins.A2],[-62,28,pins.A3]].forEach(([x,y,on])=>{cx.fillStyle=on?"#ff3030":"#7a3030";if(on){cx.shadowColor="#ff3030";cx.shadowBlur=18;}cx.beginPath();cx.arc(x,y,7,0,7);cx.fill();cx.shadowBlur=0;});
+  if(pins.A4){cx.strokeStyle="rgba(255,255,255,.9)";cx.lineWidth=3;for(let r=20;r<=40;r+=10){cx.beginPath();cx.arc(-10,0,r,-.6,.6);cx.stroke();}}
+  cx.restore();
+  cx.fillStyle="rgba(19,38,28,.75)";cx.font="600 15px Inter, sans-serif";cx.fillText("Arrow keys or hold the phone buttons · drive around the cones",20,AH-20);}
+requestAnimationFrame(frame);
+go(0);
+window.__circuitShow=()=>{size();CarStage.show(svg,step,1,1,aspect());};
+})();
+
 </script>
 
 </body>
